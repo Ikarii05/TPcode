@@ -1,0 +1,216 @@
+using ChickenEggSystem.DAL;
+using System.Data;
+namespace ChickenEggSystem.BLL
+{
+    public class UserService
+    {
+        public DataTable GetAllUsers(int adminUserID)
+        {
+            if (adminUserID <= 0)
+                throw new ArgumentException("Invalid Administrator User ID.");
+
+            if (!userRepository.IsActiveAdministrator(adminUserID))
+                throw new UnauthorizedAccessException(
+                    "Only an active Administrator can view user accounts.");
+
+            return userRepository.GetAllUsers();
+        }
+        private readonly UserRepository userRepository = new UserRepository();
+        private readonly AuditLogRepository auditLogRepository = new AuditLogRepository();
+        public string RegisterUser(
+            string fullName,
+            string username,
+            string password,
+            string confirmPassword)
+        {
+            if (string.IsNullOrWhiteSpace(fullName) ||
+                string.IsNullOrWhiteSpace(username) ||
+                string.IsNullOrWhiteSpace(password))
+            {
+                return "Please complete all required fields.";
+            }
+
+            if (password != confirmPassword)
+            {
+                return "Passwords do not match!";
+            }
+
+            return userRepository.RegisterUser(fullName, username, password);
+        }
+        public DataTable LoginUser(string username, string password)
+        {
+            if (string.IsNullOrWhiteSpace(username) ||
+                string.IsNullOrWhiteSpace(password))
+            {
+                throw new ArgumentException(
+                    "Please enter your username and password.");
+            }
+
+            return userRepository.LoginUser(
+                username.Trim(),
+                password
+            );
+        }
+
+        public bool ApproveUser(int adminUserID, int userID)
+        {
+            if (adminUserID <= 0)
+                throw new ArgumentException("Invalid Administrator User ID.");
+
+            if (userID <= 0)
+                throw new ArgumentException("Invalid User ID.");
+
+            if (!userRepository.IsActiveAdministrator(adminUserID))
+                throw new UnauthorizedAccessException(
+                    "Only an active Administrator can approve accounts.");
+
+            if (adminUserID == userID)
+                throw new InvalidOperationException(
+                    "You cannot approve your own account.");
+
+            return userRepository.ApproveUser(userID);
+        }
+
+        public bool RejectUser(int adminUserID, int userID)
+        {
+            if (adminUserID <= 0)
+                throw new ArgumentException("Invalid Administrator User ID.");
+
+            if (userID <= 0)
+                throw new ArgumentException("Invalid User ID.");
+
+            if (!userRepository.IsActiveAdministrator(adminUserID))
+                throw new UnauthorizedAccessException(
+                    "Only an active Administrator can reject accounts.");
+
+            if (adminUserID == userID)
+                throw new InvalidOperationException(
+                    "You cannot reject your own account.");
+
+            return userRepository.RejectUser(userID);
+        }
+
+        public DataTable GetAllRoles(int adminUserID)
+        {
+            if (adminUserID <= 0)
+                throw new ArgumentException("Invalid Administrator User ID.");
+
+            if (!userRepository.IsActiveAdministrator(adminUserID))
+                throw new UnauthorizedAccessException(
+                    "Only an active Administrator can view available roles.");
+
+            return userRepository.GetAllRoles();
+        }
+
+        public bool AssignRole(int adminUserID, int userID, int roleID)
+        {
+            if (adminUserID <= 0)
+                throw new ArgumentException("Invalid Administrator User ID.");
+
+            if (userID <= 0)
+                throw new ArgumentException("Invalid User ID.");
+
+            if (roleID <= 0)
+                throw new ArgumentException("Invalid Role ID.");
+
+            if (!userRepository.IsActiveAdministrator(adminUserID))
+                throw new UnauthorizedAccessException(
+                    "Only an active Administrator can assign user roles.");
+
+            if (adminUserID == userID)
+                throw new InvalidOperationException(
+                    "You cannot change your own role.");
+
+            DataTable roles = userRepository.GetAllRoles();
+
+            foreach (DataRow row in roles.Rows)
+            {
+                int currentRoleID = Convert.ToInt32(row["RoleID"]);
+                string roleName = row["RoleName"].ToString();
+
+                if (currentRoleID == roleID &&
+                    roleName == "Administrator")
+                {
+                    throw new InvalidOperationException(
+                        "Administrator privileges cannot be assigned through role management.");
+                }
+            }
+
+            return userRepository.AssignRole(userID, roleID);
+        }
+
+
+        public bool ActivateUser(int adminUserID, int userID)
+        {
+            if (adminUserID <= 0)
+                throw new ArgumentException("Invalid Administrator User ID.");
+
+            if (userID <= 0)
+                throw new ArgumentException("Invalid User ID.");
+
+            if (!userRepository.IsActiveAdministrator(adminUserID))
+                throw new UnauthorizedAccessException(
+                    "Only an active Administrator can activate accounts.");
+
+            if (adminUserID == userID)
+                throw new InvalidOperationException(
+                    "You cannot activate your own account through this screen.");
+
+            return userRepository.ActivateUser(userID);
+        }
+
+        public bool DeactivateUser(int adminUserID, int userID)
+        {
+            if (adminUserID <= 0)
+                throw new ArgumentException("Invalid Administrator User ID.");
+
+            if (userID <= 0)
+                throw new ArgumentException("Invalid User ID.");
+
+            if (!userRepository.IsActiveAdministrator(adminUserID))
+                throw new UnauthorizedAccessException(
+                    "Only an active Administrator can deactivate accounts.");
+
+            if (adminUserID == userID)
+                throw new InvalidOperationException(
+                    "You cannot deactivate your own account.");
+
+            return userRepository.DeactivateUser(userID);
+        }
+
+        public void LogUserAction(
+    int adminUserID,
+    string actionType,
+    int affectedUserID,
+    string description,
+    string oldValue,
+    string newValue)
+        {
+            if (adminUserID <= 0)
+                throw new ArgumentException(
+                    "Invalid Administrator User ID.");
+
+            if (affectedUserID <= 0)
+                throw new ArgumentException(
+                    "Invalid affected User ID.");
+
+            if (string.IsNullOrWhiteSpace(actionType))
+                throw new ArgumentException(
+                    "Action type is required.");
+
+            if (!userRepository.IsActiveAdministrator(adminUserID))
+                throw new UnauthorizedAccessException(
+                    "Only an active Administrator can record administrative actions.");
+
+            auditLogRepository.AddLog(
+                adminUserID,
+                actionType,
+                "Users",
+                affectedUserID.ToString(),
+                description,
+                oldValue,
+                newValue
+            );
+        }
+    }
+}
