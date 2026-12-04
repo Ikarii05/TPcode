@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../ChickenEggSystem.BLL/ChickenEggSystem.BLL.csproj" />
+  <Project Path="../ChickenEggSystem.DAL/ChickenEggSystem.DAL.csproj" />
+  <Project Path="ChickenEggSystem.UI.csproj" />
+</Solution>
