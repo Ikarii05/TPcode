@@ -69,6 +69,7 @@ namespace ChickenEggSystem.UI
                     LoggedInUserID,
                     LoggedInRole
                 );
+            this.Hide();
 
             adminForm.ShowDialog();
         }

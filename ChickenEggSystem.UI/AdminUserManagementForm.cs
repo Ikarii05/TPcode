@@ -468,7 +468,7 @@ namespace ChickenEggSystem.UI
 
             if (confirm == DialogResult.Yes)
             {
-                bool result = userService.ActivateUser( loggedInUserID, userID
+                bool result = userService.ActivateUser(loggedInUserID, userID
 );
 
                 if (result)
@@ -545,5 +545,11 @@ namespace ChickenEggSystem.UI
             }
         }
 
+        private void btnClose_Click(object sender, EventArgs e)
+        {
+            Form1 form = new Form1();
+            form.Show();
+            
+        }
     }
 }
