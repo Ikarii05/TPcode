@@ -7,7 +7,7 @@ namespace ChickenEggSystem.DAL
     {
         private static readonly string connectionString =
             @"Data Source=IKARIMSI\SQLEXPRESS;
-              Initial Catalog=ChickenEggSystemDB;
+              Initial Catalog=ChickenBusiness_Merged;
               Integrated Security=True;
               Encrypt=True;
               TrustServerCertificate=True;";

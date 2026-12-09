@@ -8,6 +8,7 @@ namespace ChickenEggSystem.DAL
     public class UserRepository
     {
 
+
         public string RegisterUser(
             string fullName,
             string username,
@@ -21,9 +22,9 @@ namespace ChickenEggSystem.DAL
                     connection.Open();
 
                     string checkQuery = @"
-                        SELECT COUNT(*)
-                        FROM dbo.Users
-                        WHERE Username = @Username;";
+                SELECT COUNT(*)
+                FROM dbo.Users
+                WHERE Username = @Username;";
 
                     using (SqlCommand checkCommand =
                            new SqlCommand(checkQuery, connection))
@@ -35,31 +36,28 @@ namespace ChickenEggSystem.DAL
                             checkCommand.ExecuteScalar());
 
                         if (count > 0)
-                        {
                             return "Username already exists!";
-                        }
                     }
+
                     string insertQuery = @"
-                        INSERT INTO dbo.Users
-                        (
-                            RoleID,
-                            FullName,
-                            Username,
-                            PasswordHash,
-                            IsActive,
-                            ApprovalStatus,
-                            DateCreated
-                        )
-                        VALUES
-                        (
-                            NULL,
-                            @FullName,
-                            @Username,
-                            @Password,
-                            0,
-                            'Pending',
-                            SYSDATETIME()
-                        );";
+                INSERT INTO dbo.Users
+                (
+                    FullName,
+                    Username,
+                    PasswordHash,
+                    IsActive,
+                    ApprovalStatus,
+                    DateCreated
+                )
+                VALUES
+                (
+                    @FullName,
+                    @Username,
+                    @Password,
+                    0,
+                    'Pending',
+                    SYSDATETIME()
+                );";
 
                     using (SqlCommand insertCommand =
                            new SqlCommand(insertQuery, connection))
@@ -97,30 +95,37 @@ namespace ChickenEggSystem.DAL
 
             try
             {
-                using (SqlConnection connection = DatabaseConnection.GetConnection())
+                using (SqlConnection connection =
+                       DatabaseConnection.GetConnection())
                 {
                     string query = @"
-                        SELECT
-                            U.UserID,
-                            U.FullName,
-                            U.Username,
-                            U.RoleID,
-                            R.RoleName
-                        FROM dbo.Users AS U
-                        INNER JOIN dbo.Roles AS R
-                            ON U.RoleID = R.RoleID
-                        WHERE U.Username = @Username
-                          AND U.PasswordHash = @Password
-                          AND U.IsActive = 1
-                          AND U.ApprovalStatus = 'Approved'
-                          AND U.RoleID IS NOT NULL;";
+                SELECT
+                    U.UserID,
+                    U.FullName,
+                    U.Username,
+                    UR.RoleID,
+                    R.RoleName
+                FROM dbo.Users AS U
+                INNER JOIN dbo.UserRoles AS UR
+                    ON U.UserID = UR.UserID
+                INNER JOIN dbo.Roles AS R
+                    ON UR.RoleID = R.RoleID
+                WHERE U.Username = @Username
+                  AND U.PasswordHash = @Password
+                  AND U.IsActive = 1
+                  AND U.ApprovalStatus = 'Approved';";
 
-                    using (SqlCommand command = new SqlCommand(query, connection))
+                    using (SqlCommand command =
+                           new SqlCommand(query, connection))
                     {
-                        command.Parameters.AddWithValue("@Username", username);
-                        command.Parameters.AddWithValue("@Password", password);
+                        command.Parameters.AddWithValue(
+                            "@Username", username);
 
-                        using (SqlDataAdapter adapter = new SqlDataAdapter(command))
+                        command.Parameters.AddWithValue(
+                            "@Password", password);
+
+                        using (SqlDataAdapter adapter =
+                               new SqlDataAdapter(command))
                         {
                             adapter.Fill(userTable);
                         }
@@ -129,11 +134,13 @@ namespace ChickenEggSystem.DAL
             }
             catch (Exception ex)
             {
-                throw new InvalidOperationException("Login failed: " + ex.Message, ex);
+                throw new InvalidOperationException(
+                    "Login failed: " + ex.Message, ex);
             }
 
             return userTable;
         }
+
         public DataTable GetAllUsers()
         {
             DataTable userTable = new DataTable();
