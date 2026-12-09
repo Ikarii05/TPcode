@@ -7,39 +7,37 @@ namespace ChickenEggSystem.DAL
 {
     public class UserRepository
     {
-
-
         public string RegisterUser(
-            string fullName,
-            string username,
-            string password)
+        string fullName,
+        string username,
+        string password)
+    {
+        try
         {
-            try
+            using (SqlConnection connection =
+                   DatabaseConnection.GetConnection())
             {
-                using (SqlConnection connection =
-                       DatabaseConnection.GetConnection())
-                {
-                    connection.Open();
+                connection.Open();
 
-                    string checkQuery = @"
+                string checkQuery = @"
                 SELECT COUNT(*)
                 FROM dbo.Users
                 WHERE Username = @Username;";
 
-                    using (SqlCommand checkCommand =
-                           new SqlCommand(checkQuery, connection))
-                    {
-                        checkCommand.Parameters.AddWithValue(
-                            "@Username", username);
+                using (SqlCommand checkCommand =
+                       new SqlCommand(checkQuery, connection))
+                {
+                    checkCommand.Parameters.AddWithValue(
+                        "@Username", username);
 
-                        int count = Convert.ToInt32(
-                            checkCommand.ExecuteScalar());
+int count = Convert.ToInt32(
+    checkCommand.ExecuteScalar());
 
-                        if (count > 0)
-                            return "Username already exists!";
-                    }
+if (count > 0)
+    return "Username already exists!";
+                }
 
-                    string insertQuery = @"
+                string insertQuery = @"
                 INSERT INTO dbo.Users
                 (
                     FullName,
@@ -59,89 +57,95 @@ namespace ChickenEggSystem.DAL
                     SYSDATETIME()
                 );";
 
-                    using (SqlCommand insertCommand =
-                           new SqlCommand(insertQuery, connection))
-                    {
-                        insertCommand.Parameters.AddWithValue(
-                            "@FullName", fullName);
-
-                        insertCommand.Parameters.AddWithValue(
-                            "@Username", username);
-
-                        insertCommand.Parameters.AddWithValue(
-                            "@Password", password);
-
-                        int rows = insertCommand.ExecuteNonQuery();
-
-                        if (rows > 0)
-                        {
-                            return "Registration successful! " +
-                                   "Please wait for Administrator approval.";
-                        }
-                    }
-                }
-
-                return "Registration failed.";
-            }
-            catch (Exception ex)
-            {
-                return "Registration error: " + ex.Message;
-            }
-        }
-
-        public DataTable LoginUser(string username, string password)
-        {
-            DataTable userTable = new DataTable();
-
-            try
-            {
-                using (SqlConnection connection =
-                       DatabaseConnection.GetConnection())
+                using (SqlCommand insertCommand =
+                       new SqlCommand(insertQuery, connection))
                 {
-                    string query = @"
-                SELECT
-                    U.UserID,
-                    U.FullName,
-                    U.Username,
-                    UR.RoleID,
-                    R.RoleName
-                FROM dbo.Users AS U
-                INNER JOIN dbo.UserRoles AS UR
-                    ON U.UserID = UR.UserID
-                INNER JOIN dbo.Roles AS R
-                    ON UR.RoleID = R.RoleID
-                WHERE U.Username = @Username
-                  AND U.PasswordHash = @Password
-                  AND U.IsActive = 1
-                  AND U.ApprovalStatus = 'Approved';";
+                    insertCommand.Parameters.AddWithValue(
+                        "@FullName", fullName);
 
-                    using (SqlCommand command =
-                           new SqlCommand(query, connection))
+            using (SqlCommand insertCommand =
+                   new SqlCommand(insertQuery, connection))
+            {
+                insertCommand.Parameters.AddWithValue(
+                    "@FullName", fullName);
+
+                insertCommand.Parameters.AddWithValue(
+                    "@Username", username);
+
+                insertCommand.Parameters.AddWithValue(
+                    "@Password", password);
+
+                int rows = insertCommand.ExecuteNonQuery();
+
+                if (rows > 0)
+                {
+                    return "Registration successful! " +
+                           "Please wait for Administrator approval.";
+                }
+            }
+        }
+
+        return "Registration failed.";
+    }
+    catch (Exception ex)
+    {
+        return "Registration error: " + ex.Message;
+    }
+}
+
+    public DataTable LoginUser(string username, string password)
+    {
+        DataTable userTable = new DataTable();
+
+        try
+        {
+            using (SqlConnection connection =
+                   DatabaseConnection.GetConnection())
+            {
+                string query = @"
+            SELECT
+                U.UserID,
+                U.FullName,
+                U.Username,
+                UR.RoleID,
+                R.RoleName
+            FROM dbo.Users AS U
+            INNER JOIN dbo.UserRoles AS UR
+                ON U.UserID = UR.UserID
+            INNER JOIN dbo.Roles AS R
+                ON UR.RoleID = R.RoleID
+            WHERE U.Username = @Username
+              AND U.PasswordHash = @Password
+              AND U.IsActive = 1
+              AND U.ApprovalStatus = 'Approved';";
+
+                using (SqlCommand command =
+                       new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@Username", username);
+
+                    command.Parameters.AddWithValue(
+                        "@Password", password);
+
+                    using (SqlDataAdapter adapter =
+                           new SqlDataAdapter(command))
                     {
-                        command.Parameters.AddWithValue(
-                            "@Username", username);
-
-                        command.Parameters.AddWithValue(
-                            "@Password", password);
-
-                        using (SqlDataAdapter adapter =
-                               new SqlDataAdapter(command))
-                        {
-                            adapter.Fill(userTable);
-                        }
+                        adapter.Fill(userTable);
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                throw new InvalidOperationException(
-                    "Login failed: " + ex.Message, ex);
-            }
-
-            return userTable;
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(
+                "Login failed: " + ex.Message, ex);
         }
 
-        public DataTable GetAllUsers()
+        return userTable;
+    }
+
+    public DataTable GetAllUsers()
         {
             DataTable userTable = new DataTable();
 

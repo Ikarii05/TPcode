@@ -43,11 +43,11 @@
             // 
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblTitle.Location = new Point(92, 19);
+            lblTitle.Location = new Point(122, 18);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(339, 21);
+            lblTitle.Size = new Size(253, 21);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "CHICKEN AND EGG MANAGEMENT SYSTEM";
+            lblTitle.Text = "CHICKEN EGG ORDERING LOGIN";
             // 
             // label1
             // 
@@ -150,7 +150,7 @@
             MaximizeBox = false;
             Name = "LoginForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Chicken and Egg Management System - Login";
+            Text = "CHICKEN EGG ORDERING LOGIN";
             ResumeLayout(false);
             PerformLayout();
         }
