@@ -40,13 +40,17 @@
             label7 = new Label();
             dgvOrderSummary = new DataGridView();
             label8 = new Label();
-            label9 = new Label();
+            this.lblSubTotal = new Label();
             label10 = new Label();
             lblDeliveryFeeValue = new Label();
             label12 = new Label();
             label13 = new Label();
-            label14 = new Label();
+            lblTotal = new Label();
             label15 = new Label();
+            button1 = new Button();
+            button2 = new Button();
+            cmbPaymentMethod = new ComboBox();
+            label11 = new Label();
             ((System.ComponentModel.ISupportInitialize)dgvOrderSummary).BeginInit();
             SuspendLayout();
             // 
@@ -110,7 +114,7 @@
             // lblCustomerNameCheckout
             // 
             lblCustomerNameCheckout.AutoSize = true;
-            lblCustomerNameCheckout.Location = new Point(361, 113);
+            lblCustomerNameCheckout.Location = new Point(711, 113);
             lblCustomerNameCheckout.Name = "lblCustomerNameCheckout";
             lblCustomerNameCheckout.Size = new Size(46, 20);
             lblCustomerNameCheckout.TabIndex = 6;
@@ -119,7 +123,7 @@
             // lblContactNumberCheckout
             // 
             lblContactNumberCheckout.AutoSize = true;
-            lblContactNumberCheckout.Location = new Point(361, 133);
+            lblContactNumberCheckout.Location = new Point(689, 133);
             lblContactNumberCheckout.Name = "lblContactNumberCheckout";
             lblContactNumberCheckout.Size = new Size(68, 20);
             lblContactNumberCheckout.TabIndex = 7;
@@ -128,7 +132,7 @@
             // lblAddressCheckout
             // 
             lblAddressCheckout.AutoSize = true;
-            lblAddressCheckout.Location = new Point(361, 153);
+            lblAddressCheckout.Location = new Point(689, 153);
             lblAddressCheckout.Name = "lblAddressCheckout";
             lblAddressCheckout.Size = new Size(62, 20);
             lblAddressCheckout.TabIndex = 8;
@@ -150,31 +154,32 @@
             dgvOrderSummary.Location = new Point(28, 214);
             dgvOrderSummary.Name = "dgvOrderSummary";
             dgvOrderSummary.RowHeadersWidth = 51;
-            dgvOrderSummary.Size = new Size(391, 139);
+            dgvOrderSummary.Size = new Size(729, 139);
             dgvOrderSummary.TabIndex = 10;
             // 
             // label8
             // 
             label8.AutoSize = true;
-            label8.Location = new Point(37, 356);
+            label8.Location = new Point(37, 419);
             label8.Name = "label8";
             label8.Size = new Size(65, 20);
             label8.TabIndex = 11;
             label8.Text = "Subtotal";
             // 
-            // label9
+            // lblSubTotal
             // 
-            label9.AutoSize = true;
-            label9.Location = new Point(317, 356);
-            label9.Name = "label9";
-            label9.Size = new Size(121, 20);
-            label9.TabIndex = 12;
-            label9.Text = "sub tottal it prod";
+            this.lblSubTotal.AllowDrop = true;
+            this.lblSubTotal.AutoSize = true;
+            this.lblSubTotal.Location = new Point(632, 416);
+            this.lblSubTotal.Name = "lblSubTotal";
+            this.lblSubTotal.Size = new Size(121, 20);
+            this.lblSubTotal.TabIndex = 12;
+            this.lblSubTotal.Text = "sub tottal it prod";
             // 
             // label10
             // 
             label10.AutoSize = true;
-            label10.Location = new Point(37, 376);
+            label10.Location = new Point(37, 439);
             label10.Name = "label10";
             label10.Size = new Size(94, 20);
             label10.TabIndex = 13;
@@ -183,7 +188,7 @@
             // lblDeliveryFeeValue
             // 
             lblDeliveryFeeValue.AutoSize = true;
-            lblDeliveryFeeValue.Location = new Point(361, 376);
+            lblDeliveryFeeValue.Location = new Point(713, 436);
             lblDeliveryFeeValue.Name = "lblDeliveryFeeValue";
             lblDeliveryFeeValue.Size = new Size(36, 20);
             lblDeliveryFeeValue.TabIndex = 14;
@@ -193,7 +198,7 @@
             // label12
             // 
             label12.AutoSize = true;
-            label12.Location = new Point(337, 376);
+            label12.Location = new Point(689, 436);
             label12.Name = "label12";
             label12.Size = new Size(18, 20);
             label12.TabIndex = 15;
@@ -203,42 +208,85 @@
             // 
             label13.AutoSize = true;
             label13.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label13.Location = new Point(37, 396);
+            label13.Location = new Point(37, 459);
             label13.Name = "label13";
             label13.Size = new Size(49, 23);
             label13.TabIndex = 16;
             label13.Text = "Total";
             // 
-            // label14
+            // lblTotal
             // 
-            label14.AutoSize = true;
-            label14.Location = new Point(361, 396);
-            label14.Name = "label14";
-            label14.Size = new Size(36, 20);
-            label14.TabIndex = 17;
-            label14.Text = "0.00";
+            lblTotal.AutoSize = true;
+            lblTotal.Location = new Point(713, 456);
+            lblTotal.Name = "lblTotal";
+            lblTotal.Size = new Size(36, 20);
+            lblTotal.TabIndex = 17;
+            lblTotal.Text = "0.00";
             // 
             // label15
             // 
             label15.AutoSize = true;
-            label15.Location = new Point(337, 399);
+            label15.Location = new Point(689, 459);
             label15.Name = "label15";
             label15.Size = new Size(18, 20);
             label15.TabIndex = 18;
             label15.Text = "₱";
             // 
+            // button1
+            // 
+            button1.ForeColor = SystemColors.ActiveCaptionText;
+            button1.Location = new Point(37, 503);
+            button1.Name = "button1";
+            button1.Size = new Size(128, 46);
+            button1.TabIndex = 19;
+            button1.Text = "Back";
+            button1.UseVisualStyleBackColor = true;
+            // 
+            // button2
+            // 
+            button2.Location = new Point(621, 503);
+            button2.Name = "button2";
+            button2.Size = new Size(128, 46);
+            button2.TabIndex = 20;
+            button2.Text = "Check Out";
+            button2.UseVisualStyleBackColor = true;
+            // 
+            // cmbPaymentMethod
+            // 
+            cmbPaymentMethod.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbPaymentMethod.FormattingEnabled = true;
+            cmbPaymentMethod.Items.AddRange(new object[] { "Cash", "GCash", "Bank Transfer" });
+            cmbPaymentMethod.Location = new Point(37, 382);
+            cmbPaymentMethod.Name = "cmbPaymentMethod";
+            cmbPaymentMethod.Size = new Size(196, 28);
+            cmbPaymentMethod.TabIndex = 21;
+            // 
+            // label11
+            // 
+            label11.AutoSize = true;
+            label11.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label11.Location = new Point(32, 356);
+            label11.Name = "label11";
+            label11.Size = new Size(133, 23);
+            label11.TabIndex = 22;
+            label11.Text = "Select Payment";
+            // 
             // CheckoutForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(494, 504);
+            ClientSize = new Size(808, 571);
+            Controls.Add(label11);
+            Controls.Add(cmbPaymentMethod);
+            Controls.Add(button2);
+            Controls.Add(button1);
             Controls.Add(label15);
-            Controls.Add(label14);
+            Controls.Add(lblTotal);
             Controls.Add(label13);
             Controls.Add(label12);
             Controls.Add(lblDeliveryFeeValue);
             Controls.Add(label10);
-            Controls.Add(label9);
+            Controls.Add(this.lblSubTotal);
             Controls.Add(label8);
             Controls.Add(dgvOrderSummary);
             Controls.Add(label7);
@@ -253,6 +301,7 @@
             Controls.Add(label1);
             Name = "CheckoutForm";
             Text = "CheckoutForm";
+            Load += CheckoutForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvOrderSummary).EndInit();
             ResumeLayout(false);
             PerformLayout();
@@ -274,10 +323,15 @@
         private Label label8;
         private Label label9;
         private Label label10;
+        private Label lblSubTotal;
         private Label lblDeliveryFeeValue;
         private Label label12;
         private Label label13;
-        private Label label14;
+        private Label lblTotal;
         private Label label15;
+        private Button button1;
+        private Button button2;
+        private ComboBox cmbPaymentMethod;
+        private Label label11;
     }
 }

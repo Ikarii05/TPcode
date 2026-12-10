@@ -44,68 +44,51 @@ namespace ChickenEggSystem.DAL
                             }
                         }
 
-                        string insertUserQuery = @"
-                            INSERT INTO dbo.Users
-                            (
-                                FullName,
-                                Username,
-                                PasswordHash,
-                                IsActive,
-                                ApprovalStatus,
-                                DateCreated
-                            )
-                            VALUES
-                            (
-                                @FullName,
-                                @Username,
-                                @Password,
-                                0,
-                                'Pending',
-                                SYSDATETIME()
-                            );
-                            SELECT CAST(SCOPE_IDENTITY() AS int);";
+                    string insertQuery = @"
+                        INSERT INTO dbo.Users
+                        (
+                            RoleID,
+                            FullName,
+                            Username,
+                            PasswordHash,
+                            IsActive,
+                            ApprovalStatus,
+                            DateCreated
+                        )
+                        VALUES
+                        (
+                            NULL,
+                            @FullName,
+                            @Username,
+                            @Password,
+                            0,
+                            'Pending',
+                            SYSDATETIME()
+                        );";
 
-                        int userID;
-                        using (SqlCommand insertUserCommand =
-                               new SqlCommand(insertUserQuery, connection, transaction))
+                    using (SqlCommand insertCommand =
+                           new SqlCommand(insertQuery, connection))
+                    {
+                        insertCommand.Parameters.AddWithValue(
+                            "@FullName", fullName);
+
+                        insertCommand.Parameters.AddWithValue(
+                            "@Username", username);
+
+                        insertCommand.Parameters.AddWithValue(
+                            "@Password", password);
+
+                        int rows = insertCommand.ExecuteNonQuery();
+
+                        if (rows > 0)
                         {
-                            insertUserCommand.Parameters.AddWithValue(
-                                "@FullName", fullName);
-                            insertUserCommand.Parameters.AddWithValue(
-                                "@Username", username);
-                            insertUserCommand.Parameters.AddWithValue(
-                                "@Password", password);
-                            userID = Convert.ToInt32(
-                                insertUserCommand.ExecuteScalar());
+                            return "Registration successful! " +
+                                   "Please wait for Administrator approval.";
                         }
-
-                        string insertRoleQuery = @"
-                            INSERT INTO dbo.UserRoles (UserID, RoleID, AssignedAt)
-                            SELECT @UserID, RoleID, SYSDATETIME()
-                            FROM dbo.Roles
-                            WHERE RoleName = @RoleName;";
-
-                        using (SqlCommand insertRoleCommand =
-                               new SqlCommand(insertRoleQuery, connection, transaction))
-                        {
-                            insertRoleCommand.Parameters.AddWithValue(
-                                "@UserID", userID);
-                            insertRoleCommand.Parameters.AddWithValue(
-                                "@RoleName", "Customer");
-
-                            if (insertRoleCommand.ExecuteNonQuery() != 1)
-                            {
-                                throw new InvalidOperationException(
-                                    "The Customer role is not configured in the database.");
-                            }
-                        }
-
-                        transaction.Commit();
                     }
-
-                    return "Registration successful! " +
-                           "Please wait for Administrator approval.";
                 }
+
+                return "Registration failed.";
             }
             catch (Exception ex)
             {
@@ -113,42 +96,43 @@ namespace ChickenEggSystem.DAL
             }
         }
 
+
         public DataTable LoginUser(string username, string password)
         {
             DataTable userTable = new DataTable();
 
             try
             {
-            using (SqlConnection connection =
-                   DatabaseConnection.GetConnection())
+                using (SqlConnection connection =
+                       DatabaseConnection.GetConnection())
                 {
                     string query = @"
                         SELECT
                             U.UserID,
                             U.FullName,
                             U.Username,
-                            UR.RoleID,
+                UR.RoleID,
                             R.RoleName
                         FROM dbo.Users AS U
-                        INNER JOIN dbo.UserRoles AS UR
-                            ON U.UserID = UR.UserID
                         INNER JOIN dbo.Roles AS R
-                            ON UR.RoleID = R.RoleID
                         WHERE U.Username = @Username
                           AND U.PasswordHash = @Password
+                ON UR.RoleID = R.RoleID
                           AND U.IsActive = 1
-                          AND U.ApprovalStatus = 'Approved';";
+
+                    {
+              AND U.ApprovalStatus = 'Approved';";
                 using (SqlCommand command =
                        new SqlCommand(query, connection))
                 {
                     command.Parameters.AddWithValue(
                         "@Username", username);
 
-                    command.Parameters.AddWithValue(
-                        "@Password", password);
+                        command.Parameters.AddWithValue(
+                            "@Password", password);
 
-                    using (SqlDataAdapter adapter =
-                           new SqlDataAdapter(command))
+                        using (SqlDataAdapter adapter =
+                               new SqlDataAdapter(command))
                         {
                             adapter.Fill(userTable);
                         }
@@ -157,12 +141,13 @@ namespace ChickenEggSystem.DAL
             }
             catch (Exception ex)
             {
-            throw new InvalidOperationException(
-                "Login failed: " + ex.Message, ex);
+                throw new InvalidOperationException(
+                    "Login failed: " + ex.Message, ex);
             }
 
             return userTable;
         }
+
         public DataTable GetAllUsers()
         {
             DataTable userTable = new DataTable();

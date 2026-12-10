@@ -33,6 +33,7 @@
             dgvWishlist = new DataGridView();
             btnBack = new Button();
             btnAddToCart = new Button();
+            btnRemoveWishlist = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvWishlist).BeginInit();
             SuspendLayout();
             // 
@@ -67,9 +68,9 @@
             // 
             // btnBack
             // 
-            btnBack.Location = new Point(64, 417);
+            btnBack.Location = new Point(819, 185);
             btnBack.Name = "btnBack";
-            btnBack.Size = new Size(139, 54);
+            btnBack.Size = new Size(175, 45);
             btnBack.TabIndex = 3;
             btnBack.Text = "Back";
             btnBack.UseVisualStyleBackColor = true;
@@ -77,18 +78,30 @@
             // 
             // btnAddToCart
             // 
-            btnAddToCart.Location = new Point(607, 417);
+            btnAddToCart.Location = new Point(819, 96);
             btnAddToCart.Name = "btnAddToCart";
-            btnAddToCart.Size = new Size(139, 54);
+            btnAddToCart.Size = new Size(175, 45);
             btnAddToCart.TabIndex = 4;
             btnAddToCart.Text = "Add to Cart";
             btnAddToCart.UseVisualStyleBackColor = true;
+            btnAddToCart.Click += btnAddToCart_Click;
+            // 
+            // btnRemoveWishlist
+            // 
+            btnRemoveWishlist.Location = new Point(819, 336);
+            btnRemoveWishlist.Name = "btnRemoveWishlist";
+            btnRemoveWishlist.Size = new Size(175, 45);
+            btnRemoveWishlist.TabIndex = 5;
+            btnRemoveWishlist.Text = "Remove";
+            btnRemoveWishlist.UseVisualStyleBackColor = true;
+            btnRemoveWishlist.Click += btnRemove_Click;
             // 
             // WishlistForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(848, 533);
+            ClientSize = new Size(1037, 419);
+            Controls.Add(btnRemoveWishlist);
             Controls.Add(btnAddToCart);
             Controls.Add(btnBack);
             Controls.Add(dgvWishlist);
@@ -96,6 +109,7 @@
             Controls.Add(label1);
             Name = "WishlistForm";
             Text = "WishlistForm";
+            Load += WishlistForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvWishlist).EndInit();
             ResumeLayout(false);
             PerformLayout();
@@ -108,5 +122,6 @@
         private DataGridView dgvWishlist;
         private Button btnBack;
         private Button btnAddToCart;
+        private Button btnRemoveWishlist;
     }
 }
