@@ -44,51 +44,52 @@ namespace ChickenEggSystem.DAL
                             }
                         }
 
-                    string insertQuery = @"
-                        INSERT INTO dbo.Users
-                        (
-                            RoleID,
-                            FullName,
-                            Username,
-                            PasswordHash,
-                            IsActive,
-                            ApprovalStatus,
-                            DateCreated
-                        )
-                        VALUES
-                        (
-                            NULL,
-                            @FullName,
-                            @Username,
-                            @Password,
-                            0,
-                            'Pending',
-                            SYSDATETIME()
-                        );";
+                        string insertQuery = @"
+                            INSERT INTO dbo.Users
+                            (
+                                FullName,
+                                Username,
+                                PasswordHash,
+                                IsActive,
+                                ApprovalStatus,
+                                DateCreated
+                            )
+                            VALUES
+                            (
+                                @FullName,
+                                @Username,
+                                @Password,
+                                0,
+                                'Pending',
+                                SYSDATETIME()
+                            );";
 
-                    using (SqlCommand insertCommand =
-                           new SqlCommand(insertQuery, connection))
-                    {
-                        insertCommand.Parameters.AddWithValue(
-                            "@FullName", fullName);
-
-                        insertCommand.Parameters.AddWithValue(
-                            "@Username", username);
-
-                        insertCommand.Parameters.AddWithValue(
-                            "@Password", password);
-
-                        int rows = insertCommand.ExecuteNonQuery();
-
-                        if (rows > 0)
+                        using (SqlCommand insertCommand =
+                               new SqlCommand(insertQuery, connection, transaction))
                         {
-                            return "Registration successful! " +
-                                   "Please wait for Administrator approval.";
+                            insertCommand.Parameters.AddWithValue(
+                                "@FullName", fullName);
+
+                            insertCommand.Parameters.AddWithValue(
+                                "@Username", username);
+
+                            insertCommand.Parameters.AddWithValue(
+                                "@Password", password);
+
+                            int rows = insertCommand.ExecuteNonQuery();
+
+                            if (rows > 0)
+                            {
+                                transaction.Commit();
+                                return "Registration successful! " +
+                                       "Please wait for Administrator approval.";
+                            }
+
+                            transaction.Rollback();
+                            return "Registration failed.";
                         }
                     }
                 }
-
-                return "Registration failed.";
             }
             catch (Exception ex)
             {
@@ -111,23 +112,23 @@ namespace ChickenEggSystem.DAL
                             U.UserID,
                             U.FullName,
                             U.Username,
-                UR.RoleID,
+                            UR.RoleID,
                             R.RoleName
                         FROM dbo.Users AS U
-                        INNER JOIN dbo.Roles AS R
+                        LEFT JOIN dbo.UserRoles AS UR
+                            ON U.UserID = UR.UserID
+                        LEFT JOIN dbo.Roles AS R
+                            ON UR.RoleID = R.RoleID
                         WHERE U.Username = @Username
                           AND U.PasswordHash = @Password
-                ON UR.RoleID = R.RoleID
                           AND U.IsActive = 1
+                          AND U.ApprovalStatus = 'Approved';";
 
+                    using (SqlCommand command =
+                           new SqlCommand(query, connection))
                     {
-              AND U.ApprovalStatus = 'Approved';";
-                using (SqlCommand command =
-                       new SqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue(
-                        "@Username", username);
-
+                        command.Parameters.AddWithValue(
+                            "@Username", username);
                         command.Parameters.AddWithValue(
                             "@Password", password);
 

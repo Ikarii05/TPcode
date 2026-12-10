@@ -94,9 +94,18 @@ namespace ChickenEggSystem.UI
         }
         private void btnRegister_Click(object sender, EventArgs e)
         {
-            RegisterForm registerForm = new RegisterForm();
-            registerForm.Show();
-            this.Hide();
+            RegistrationForm registrationForm = new RegistrationForm();
+            registrationForm.FormClosed += (sender, args) =>
+            {
+                if (!IsDisposed)
+                {
+                    Show();
+                    Activate();
+                }
+            };
+
+            registrationForm.Show();
+            Hide();
         }
 
         private void LoginForm_Load(object sender, EventArgs e)
