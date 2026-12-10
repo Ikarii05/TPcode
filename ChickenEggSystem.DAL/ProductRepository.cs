@@ -90,10 +90,35 @@ namespace ChickenEggSystem.DAL
                         BT.BreedTypeName,
                         B.PrimaryPurpose,
                         B.OriginCountry,
+                        B.ClimatePreference AS [Climate Preferences],
+                        CASE
+                            WHEN PC.CategoryName = 'Chick'
+                                THEN 'Day-old, Chick'
+                            WHEN PC.CategoryName IN ('Layer', 'Rooster', 'Show Chicken')
+                                THEN 'Mature'
+                            ELSE NULL
+                        END AS [Age Bracket],
+                        AgeRange.MinimumAgeDays AS [Minimum Age (Days)],
+                        AgeRange.MaximumAgeDays AS [Maximum Age (Days)],
                         B.Description
                     FROM dbo.Breeds AS B
                     LEFT JOIN dbo.BreedTypes AS BT
                         ON B.BreedTypeID = BT.BreedTypeID
+                    INNER JOIN dbo.ProductGroupClassifications AS PGC
+                        ON PGC.ProductGroupID = @ProductGroupID
+                    INNER JOIN dbo.ProductCategories AS PC
+                        ON PC.CategoryID = PGC.CategoryID
+                       AND PC.CategoryID = @CategoryID
+                    OUTER APPLY (
+                        SELECT
+                            MIN(AB.MinimumAgeDays) AS MinimumAgeDays,
+                            MAX(AB.MaximumAgeDays) AS MaximumAgeDays
+                        FROM dbo.AgeBrackets AS AB
+                        WHERE (PC.CategoryName = 'Chick'
+                               AND AB.BracketName IN ('Day-old', 'Chick'))
+                           OR (PC.CategoryName IN ('Layer', 'Rooster', 'Show Chicken')
+                               AND AB.BracketName = 'Mature')
+                    ) AS AgeRange
                     LEFT JOIN dbo.BreedCategoryMap AS BCM
                         ON B.BreedID = BCM.BreedID
                     LEFT JOIN dbo.BreedCategories AS BC

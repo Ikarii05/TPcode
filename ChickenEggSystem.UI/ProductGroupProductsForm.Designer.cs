@@ -39,7 +39,7 @@
             // 
             lblGroupTitle.AutoSize = true;
             lblGroupTitle.Font = new Font("Segoe UI", 20.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblGroupTitle.Location = new Point(470, 9);
+            lblGroupTitle.Location = new Point(612, 9);
             lblGroupTitle.Name = "lblGroupTitle";
             lblGroupTitle.Size = new Size(160, 37);
             lblGroupTitle.TabIndex = 0;
@@ -67,7 +67,7 @@
             dgvProducts.ReadOnly = true;
             dgvProducts.RowHeadersVisible = false;
             dgvProducts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvProducts.Size = new Size(750, 466);
+            dgvProducts.Size = new Size(1122, 466);
             dgvProducts.TabIndex = 2;
             // 
             // btnBack
@@ -86,7 +86,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1084, 661);
+            ClientSize = new Size(1420, 661);
             Controls.Add(btnBack);
             Controls.Add(dgvProducts);
             Controls.Add(lstCategories);
