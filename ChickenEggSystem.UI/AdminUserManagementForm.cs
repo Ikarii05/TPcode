@@ -18,6 +18,7 @@ namespace ChickenEggSystem.UI
 
             loggedInUserID = userID;
             loggedInRole = role;
+            FormClosed += (_, _) => Application.Exit();
         }
         private readonly UserService userService = new UserService();
         private void LoadUsers()
@@ -547,8 +548,7 @@ namespace ChickenEggSystem.UI
 
         private void btnClose_Click(object sender, EventArgs e)
         {
-            Form1 form = new Form1();
-            form.Show();
-            
+            Close();
+        }
     }
 }

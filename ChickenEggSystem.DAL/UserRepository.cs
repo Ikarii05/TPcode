@@ -20,70 +20,92 @@ namespace ChickenEggSystem.DAL
                 {
                     connection.Open();
 
-                    string checkQuery = @"
-                        SELECT COUNT(*)
-                        FROM dbo.Users
-                        WHERE Username = @Username;";
-
-                    using (SqlCommand checkCommand =
-                           new SqlCommand(checkQuery, connection))
+                    using (SqlTransaction transaction =
+                           connection.BeginTransaction())
                     {
-                        checkCommand.Parameters.AddWithValue(
-                            "@Username", username);
+                        string checkQuery = @"
+                            SELECT COUNT(*)
+                            FROM dbo.Users
+                            WHERE Username = @Username;";
 
-                        int count = Convert.ToInt32(
-                            checkCommand.ExecuteScalar());
-
-                        if (count > 0)
+                        using (SqlCommand checkCommand =
+                               new SqlCommand(checkQuery, connection, transaction))
                         {
-                            return "Username already exists!";
+                            checkCommand.Parameters.AddWithValue(
+                                "@Username", username);
+
+                            int count = Convert.ToInt32(
+                                checkCommand.ExecuteScalar());
+
+                            if (count > 0)
+                            {
+                                transaction.Rollback();
+                                return "Username already exists!";
+                            }
                         }
 
-                    string insertQuery = @"
-                        INSERT INTO dbo.Users
-                        (
-                            RoleID,
-                            FullName,
-                            Username,
-                            PasswordHash,
-                            IsActive,
-                            ApprovalStatus,
-                            DateCreated
-                        )
-                        VALUES
-                        (
-                            NULL,
-                            @FullName,
-                            @Username,
-                            @Password,
-                            0,
-                            'Pending',
-                            SYSDATETIME()
-                        );";
+                        string insertUserQuery = @"
+                            INSERT INTO dbo.Users
+                            (
+                                FullName,
+                                Username,
+                                PasswordHash,
+                                IsActive,
+                                ApprovalStatus,
+                                DateCreated
+                            )
+                            VALUES
+                            (
+                                @FullName,
+                                @Username,
+                                @Password,
+                                0,
+                                'Pending',
+                                SYSDATETIME()
+                            );
+                            SELECT CAST(SCOPE_IDENTITY() AS int);";
 
-                    using (SqlCommand insertCommand =
-                           new SqlCommand(insertQuery, connection))
-                    {
-                        insertCommand.Parameters.AddWithValue(
-                            "@FullName", fullName);
-
-                        insertCommand.Parameters.AddWithValue(
-                            "@Username", username);
-
-                        insertCommand.Parameters.AddWithValue(
-                            "@Password", password);
-
-                        int rows = insertCommand.ExecuteNonQuery();
-
-                        if (rows > 0)
+                        int userID;
+                        using (SqlCommand insertUserCommand =
+                               new SqlCommand(insertUserQuery, connection, transaction))
                         {
-                            return "Registration successful! " +
-                                   "Please wait for Administrator approval.";
+                            insertUserCommand.Parameters.AddWithValue(
+                                "@FullName", fullName);
+                            insertUserCommand.Parameters.AddWithValue(
+                                "@Username", username);
+                            insertUserCommand.Parameters.AddWithValue(
+                                "@Password", password);
+                            userID = Convert.ToInt32(
+                                insertUserCommand.ExecuteScalar());
                         }
+
+                        string insertRoleQuery = @"
+                            INSERT INTO dbo.UserRoles (UserID, RoleID, AssignedAt)
+                            SELECT @UserID, RoleID, SYSDATETIME()
+                            FROM dbo.Roles
+                            WHERE RoleName = @RoleName;";
+
+                        using (SqlCommand insertRoleCommand =
+                               new SqlCommand(insertRoleQuery, connection, transaction))
+                        {
+                            insertRoleCommand.Parameters.AddWithValue(
+                                "@UserID", userID);
+                            insertRoleCommand.Parameters.AddWithValue(
+                                "@RoleName", "Customer");
+
+                            if (insertRoleCommand.ExecuteNonQuery() != 1)
+                            {
+                                throw new InvalidOperationException(
+                                    "The Customer role is not configured in the database.");
+                            }
+                        }
+
+                        transaction.Commit();
                     }
-                }
 
-                return "Registration failed.";
+                    return "Registration successful! " +
+                           "Please wait for Administrator approval.";
+                }
             }
             catch (Exception ex)
             {
@@ -105,17 +127,17 @@ namespace ChickenEggSystem.DAL
                             U.UserID,
                             U.FullName,
                             U.Username,
-                UR.RoleID,
+                            UR.RoleID,
                             R.RoleName
                         FROM dbo.Users AS U
+                        INNER JOIN dbo.UserRoles AS UR
+                            ON U.UserID = UR.UserID
                         INNER JOIN dbo.Roles AS R
+                            ON UR.RoleID = R.RoleID
                         WHERE U.Username = @Username
                           AND U.PasswordHash = @Password
-                ON UR.RoleID = R.RoleID
                           AND U.IsActive = 1
-
-                    {
-              AND U.ApprovalStatus = 'Approved';";
+                          AND U.ApprovalStatus = 'Approved';";
                 using (SqlCommand command =
                        new SqlCommand(query, connection))
                 {
@@ -158,8 +180,10 @@ namespace ChickenEggSystem.DAL
                 U.ApprovalStatus,
                 U.DateCreated
             FROM dbo.Users AS U
+            LEFT JOIN dbo.UserRoles AS UR
+                ON U.UserID = UR.UserID
             LEFT JOIN dbo.Roles AS R
-                ON U.RoleID = R.RoleID
+                ON UR.RoleID = R.RoleID
             ORDER BY
                 CASE
                     WHEN U.ApprovalStatus = 'Pending' THEN 0
@@ -189,18 +213,18 @@ namespace ChickenEggSystem.DAL
                 connection.Open();
 
                 string query = @"
-            UPDATE dbo.Users
+            UPDATE U
             SET ApprovalStatus = 'Approved',
                 IsActive = 1
-            WHERE UserID = @UserID
-              AND ApprovalStatus = 'Pending'
-              AND (
-                  RoleID IS NULL
-                  OR RoleID <> (
-                      SELECT RoleID
-                      FROM dbo.Roles
-                      WHERE RoleName = 'Administrator'
-                  )
+            FROM dbo.Users AS U
+            WHERE U.UserID = @UserID
+              AND U.ApprovalStatus = 'Pending'
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM dbo.UserRoles AS UR
+                  INNER JOIN dbo.Roles AS R ON UR.RoleID = R.RoleID
+                  WHERE UR.UserID = U.UserID
+                    AND R.RoleName = 'Administrator'
               );";
 
                 using (SqlCommand command =
@@ -222,18 +246,18 @@ namespace ChickenEggSystem.DAL
                 connection.Open();
 
                 string query = @"
-            UPDATE dbo.Users
+            UPDATE U
             SET ApprovalStatus = 'Rejected',
                 IsActive = 0
-            WHERE UserID = @UserID
-              AND ApprovalStatus = 'Pending'
-              AND (
-                  RoleID IS NULL
-                  OR RoleID <> (
-                      SELECT RoleID
-                      FROM dbo.Roles
-                      WHERE RoleName = 'Administrator'
-                  )
+            FROM dbo.Users AS U
+            WHERE U.UserID = @UserID
+              AND U.ApprovalStatus = 'Pending'
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM dbo.UserRoles AS UR
+                  INNER JOIN dbo.Roles AS R ON UR.RoleID = R.RoleID
+                  WHERE UR.UserID = U.UserID
+                    AND R.RoleName = 'Administrator'
               );";
 
                 using (SqlCommand command =
@@ -280,32 +304,64 @@ namespace ChickenEggSystem.DAL
             {
                 connection.Open();
 
-                string query = @"
-            UPDATE dbo.Users
-            SET RoleID = @RoleID
-            WHERE UserID = @UserID
-              AND ApprovalStatus = 'Approved'
-              AND (
-    RoleID IS NULL
-    OR RoleID <> (
-        SELECT RoleID
-        FROM dbo.Roles
-        WHERE RoleName = 'Administrator'
-    )
-)
-              AND @RoleID <> (
-                  SELECT RoleID
-                  FROM dbo.Roles
-                  WHERE RoleName = 'Administrator'
-              );";
-
-                using (SqlCommand command =
-                       new SqlCommand(query, connection))
+                using (SqlTransaction transaction =
+                       connection.BeginTransaction())
                 {
-                    command.Parameters.AddWithValue("@UserID", userID);
-                    command.Parameters.AddWithValue("@RoleID", roleID);
+                    string checkQuery = @"
+                        SELECT COUNT(*)
+                        FROM dbo.Users AS U
+                        INNER JOIN dbo.Roles AS NewRole
+                            ON NewRole.RoleID = @RoleID
+                        WHERE U.UserID = @UserID
+                          AND U.ApprovalStatus = 'Approved'
+                          AND NewRole.RoleName <> 'Administrator'
+                          AND NOT EXISTS (
+                              SELECT 1
+                              FROM dbo.UserRoles AS UR
+                              INNER JOIN dbo.Roles AS ExistingRole
+                                  ON UR.RoleID = ExistingRole.RoleID
+                              WHERE UR.UserID = U.UserID
+                                AND ExistingRole.RoleName = 'Administrator'
+                          );";
 
-                    return command.ExecuteNonQuery() > 0;
+                    using (SqlCommand checkCommand =
+                           new SqlCommand(checkQuery, connection, transaction))
+                    {
+                        checkCommand.Parameters.AddWithValue("@UserID", userID);
+                        checkCommand.Parameters.AddWithValue("@RoleID", roleID);
+
+                        if (Convert.ToInt32(checkCommand.ExecuteScalar()) == 0)
+                        {
+                            transaction.Rollback();
+                            return false;
+                        }
+                    }
+
+                    string deleteQuery = @"
+                        DELETE FROM dbo.UserRoles
+                        WHERE UserID = @UserID;";
+
+                    using (SqlCommand deleteCommand =
+                           new SqlCommand(deleteQuery, connection, transaction))
+                    {
+                        deleteCommand.Parameters.AddWithValue("@UserID", userID);
+                        deleteCommand.ExecuteNonQuery();
+                    }
+
+                    string insertQuery = @"
+                        INSERT INTO dbo.UserRoles (UserID, RoleID, AssignedAt)
+                        VALUES (@UserID, @RoleID, SYSDATETIME());";
+
+                    using (SqlCommand insertCommand =
+                           new SqlCommand(insertQuery, connection, transaction))
+                    {
+                        insertCommand.Parameters.AddWithValue("@UserID", userID);
+                        insertCommand.Parameters.AddWithValue("@RoleID", roleID);
+                        insertCommand.ExecuteNonQuery();
+                    }
+
+                    transaction.Commit();
+                    return true;
                 }
             }
         }
@@ -319,15 +375,22 @@ namespace ChickenEggSystem.DAL
                 connection.Open();
 
                 string query = @"
-            UPDATE dbo.Users
+            UPDATE U
             SET IsActive = 1
-            WHERE UserID = @UserID
-              AND ApprovalStatus = 'Approved'
-              AND RoleID IS NOT NULL
-              AND RoleID <> (
-                  SELECT RoleID
-                  FROM dbo.Roles
-                  WHERE RoleName = 'Administrator'
+            FROM dbo.Users AS U
+            WHERE U.UserID = @UserID
+              AND U.ApprovalStatus = 'Approved'
+              AND EXISTS (
+                  SELECT 1
+                  FROM dbo.UserRoles AS UR
+                  WHERE UR.UserID = U.UserID
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM dbo.UserRoles AS UR
+                  INNER JOIN dbo.Roles AS R ON UR.RoleID = R.RoleID
+                  WHERE UR.UserID = U.UserID
+                    AND R.RoleName = 'Administrator'
               );";
 
                 using (SqlCommand command =
@@ -349,13 +412,16 @@ namespace ChickenEggSystem.DAL
                 connection.Open();
 
                 string query = @"
-            UPDATE dbo.Users
+            UPDATE U
             SET IsActive = 0
-            WHERE UserID = @UserID
-              AND RoleID <> (
-                  SELECT RoleID
-                  FROM dbo.Roles
-                  WHERE RoleName = 'Administrator'
+            FROM dbo.Users AS U
+            WHERE U.UserID = @UserID
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM dbo.UserRoles AS UR
+                  INNER JOIN dbo.Roles AS R ON UR.RoleID = R.RoleID
+                  WHERE UR.UserID = U.UserID
+                    AND R.RoleName = 'Administrator'
               );";
 
                 using (SqlCommand command =
@@ -377,9 +443,11 @@ namespace ChickenEggSystem.DAL
 
                 string query = @"
             SELECT COUNT(*)
-            FROM dbo.Users U
-            INNER JOIN dbo.Roles R
-                ON U.RoleID = R.RoleID
+            FROM dbo.Users AS U
+            INNER JOIN dbo.UserRoles AS UR
+                ON U.UserID = UR.UserID
+            INNER JOIN dbo.Roles AS R
+                ON UR.RoleID = R.RoleID
             WHERE U.UserID = @UserID
               AND U.IsActive = 1
               AND U.ApprovalStatus = 'Approved'

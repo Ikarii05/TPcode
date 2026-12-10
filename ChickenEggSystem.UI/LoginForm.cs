@@ -56,11 +56,12 @@ namespace ChickenEggSystem.UI
                     this.Hide();
                     int userID = Convert.ToInt32(user.Rows[0]["UserID"]);
 
-                    Form1 dashboard = new Form1(
-                        userID,
-                        fullName,
-                        role
-                    );
+                    Form dashboard = string.Equals(
+                        role?.Trim(),
+                        "Administrator",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? new Form1(userID, fullName, role)
+                        : new ProductDashboardForm();
 
                     dashboard.ShowDialog();
 

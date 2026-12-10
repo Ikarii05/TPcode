@@ -72,6 +72,7 @@ namespace ChickenEggSystem.UI
             this.Hide();
 
             adminForm.ShowDialog();
+            this.Close();
         }
     }
 }
