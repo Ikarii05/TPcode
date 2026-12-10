@@ -803,9 +803,6 @@ namespace ChickenEggSystem.UI
 
         private void btnRegister_Click(object sender, EventArgs e)
         {
-            // TEMPORARY TEST: delete this line once you see the message
-            MessageBox.Show("Register button clicked");
-
             if (string.IsNullOrWhiteSpace(txtLastname.Text) ||
                 string.IsNullOrWhiteSpace(txtFirstname.Text) ||
                 string.IsNullOrWhiteSpace(txtPhoneNum.Text) ||
@@ -920,9 +917,13 @@ namespace ChickenEggSystem.UI
             txtLastname.Focus();
         }
 
+        private void btnBack_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
         private void RegistrationForm_Load(object sender, EventArgs e)
         {
-
         }
     }
 }

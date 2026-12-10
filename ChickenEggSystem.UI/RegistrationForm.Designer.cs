@@ -313,6 +313,7 @@
             btnBack.TabIndex = 27;
             btnBack.Text = "Back To Login";
             btnBack.UseVisualStyleBackColor = true;
+            btnBack.Click += btnBack_Click;
             // 
             // RegistrationForm
             // 
