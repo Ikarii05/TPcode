@@ -65,7 +65,12 @@ namespace ChickenEggSystem.UI
 
                     dashboard.ShowDialog();
 
-                    this.Close();
+                    if (!IsDisposed)
+                    {
+                        txtPassword.Clear();
+                        Show();
+                        Activate();
+                    }
                 }
                 else
                 {

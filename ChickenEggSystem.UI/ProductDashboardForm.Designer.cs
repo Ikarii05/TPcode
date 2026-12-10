@@ -37,6 +37,7 @@
             lblEggs = new Label();
             pnlHerbs = new Panel();
             lblHerbs = new Label();
+            btnLogout = new Button();
             pnlLiveChicken.SuspendLayout();
             pnlDressedChicken.SuspendLayout();
             pnlEggs.SuspendLayout();
@@ -146,11 +147,22 @@
             lblHerbs.TabIndex = 2;
             lblHerbs.Text = "HERBS";
             // 
+            // btnLogout
+            // 
+            btnLogout.Location = new Point(953, 12);
+            btnLogout.Name = "btnLogout";
+            btnLogout.Size = new Size(119, 40);
+            btnLogout.TabIndex = 3;
+            btnLogout.Text = "LOGOUT";
+            btnLogout.UseVisualStyleBackColor = true;
+            btnLogout.Click += btnLogout_Click;
+            // 
             // ProductDashboardForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1084, 661);
+            Controls.Add(btnLogout);
             Controls.Add(pnlHerbs);
             Controls.Add(pnlEggs);
             Controls.Add(pnlDressedChicken);
@@ -184,5 +196,6 @@
         private Label lblDressedChicken;
         private Label lblEggs;
         private Label lblHerbs;
+        private Button btnLogout;
     }
 }

@@ -47,6 +47,9 @@ namespace ChickenEggSystem.UI
             productsForm.ShowDialog();
         }
 
-       
+        private void btnLogout_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
     }
 }

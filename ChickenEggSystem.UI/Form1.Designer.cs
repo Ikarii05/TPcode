@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             btnUserManagement = new Button();
+            btnLogout = new Button();
             SuspendLayout();
             // 
             // btnUserManagement
@@ -42,11 +43,22 @@
             btnUserManagement.UseVisualStyleBackColor = true;
             btnUserManagement.Click += btnUserManagement_Click;
             // 
+            // btnLogout
+            // 
+            btnLogout.Location = new Point(536, 21);
+            btnLogout.Name = "btnLogout";
+            btnLogout.Size = new Size(180, 45);
+            btnLogout.TabIndex = 1;
+            btnLogout.Text = "LOGOUT";
+            btnLogout.UseVisualStyleBackColor = true;
+            btnLogout.Click += btnLogout_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(btnLogout);
             Controls.Add(btnUserManagement);
             Name = "Form1";
             Text = "Form1";
@@ -57,5 +69,6 @@
         #endregion
 
         private Button btnUserManagement;
+        private Button btnLogout;
     }
 }
