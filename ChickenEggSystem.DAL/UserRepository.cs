@@ -39,7 +39,7 @@ namespace ChickenEggSystem.DAL
                             return "Username already exists!";
                         }
 
-                    string insertQuery = @"
+                        string insertQuery = @"
                         INSERT INTO dbo.Users
                         (
                             RoleID,
@@ -61,29 +61,30 @@ namespace ChickenEggSystem.DAL
                             SYSDATETIME()
                         );";
 
-                    using (SqlCommand insertCommand =
-                           new SqlCommand(insertQuery, connection))
-                    {
-                        insertCommand.Parameters.AddWithValue(
-                            "@FullName", fullName);
-
-                        insertCommand.Parameters.AddWithValue(
-                            "@Username", username);
-
-                        insertCommand.Parameters.AddWithValue(
-                            "@Password", password);
-
-                        int rows = insertCommand.ExecuteNonQuery();
-
-                        if (rows > 0)
+                        using (SqlCommand insertCommand =
+                               new SqlCommand(insertQuery, connection))
                         {
-                            return "Registration successful! " +
-                                   "Please wait for Administrator approval.";
+                            insertCommand.Parameters.AddWithValue(
+                                "@FullName", fullName);
+
+                            insertCommand.Parameters.AddWithValue(
+                                "@Username", username);
+
+                            insertCommand.Parameters.AddWithValue(
+                                "@Password", password);
+
+                            int rows = insertCommand.ExecuteNonQuery();
+
+                            if (rows > 0)
+                            {
+                                return "Registration successful! " +
+                                       "Please wait for Administrator approval.";
+                            }
                         }
                     }
-                }
 
-                return "Registration failed.";
+                    return "Registration failed.";
+                }
             }
             catch (Exception ex)
             {
@@ -91,42 +92,42 @@ namespace ChickenEggSystem.DAL
             }
         }
 
+
         public DataTable LoginUser(string username, string password)
         {
             DataTable userTable = new DataTable();
 
             try
             {
-            using (SqlConnection connection =
-                   DatabaseConnection.GetConnection())
+                using (SqlConnection connection =
+                       DatabaseConnection.GetConnection())
                 {
                     string query = @"
-                        SELECT
-                            U.UserID,
-                            U.FullName,
-                            U.Username,
-                UR.RoleID,
-                            R.RoleName
-                        FROM dbo.Users AS U
-                        INNER JOIN dbo.Roles AS R
-                        WHERE U.Username = @Username
-                          AND U.PasswordHash = @Password
-                ON UR.RoleID = R.RoleID
-                          AND U.IsActive = 1
+                SELECT
+                    U.UserID,
+                    U.FullName,
+                    U.Username,
+                    R.RoleID,
+                    R.RoleName
+                FROM dbo.Users AS U
+                INNER JOIN dbo.Roles AS R
+                    ON U.RoleID = R.RoleID
+                WHERE U.Username = @Username
+                  AND U.PasswordHash = @Password
+                  AND U.IsActive = 1
+                  AND U.ApprovalStatus = 'Approved';";
 
+                    using (SqlCommand command =
+                           new SqlCommand(query, connection))
                     {
-              AND U.ApprovalStatus = 'Approved';";
-                using (SqlCommand command =
-                       new SqlCommand(query, connection))
-                {
-                    command.Parameters.AddWithValue(
-                        "@Username", username);
+                        command.Parameters.AddWithValue(
+                            "@Username", username);
 
-                    command.Parameters.AddWithValue(
-                        "@Password", password);
+                        command.Parameters.AddWithValue(
+                            "@Password", password);
 
-                    using (SqlDataAdapter adapter =
-                           new SqlDataAdapter(command))
+                        using (SqlDataAdapter adapter =
+                               new SqlDataAdapter(command))
                         {
                             adapter.Fill(userTable);
                         }
@@ -135,12 +136,13 @@ namespace ChickenEggSystem.DAL
             }
             catch (Exception ex)
             {
-            throw new InvalidOperationException(
-                "Login failed: " + ex.Message, ex);
+                throw new InvalidOperationException(
+                    "Login failed: " + ex.Message, ex);
             }
 
             return userTable;
         }
+
         public DataTable GetAllUsers()
         {
             DataTable userTable = new DataTable();

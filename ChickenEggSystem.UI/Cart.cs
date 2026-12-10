@@ -17,10 +17,7 @@ namespace ChickenEggSystem.UI
 
         private void button1_Click(object sender, EventArgs e)
         {
-            FrmProductSelection productForm = new FrmProductSelection();
-
-            productForm.Show();
-            this.Hide();
+            
         }
     }
 }

@@ -549,6 +549,7 @@ namespace ChickenEggSystem.UI
         {
             Form1 form = new Form1();
             form.Show();
-            
+
+        }
     }
 }
