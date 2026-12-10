@@ -45,6 +45,34 @@ namespace ChickenEggSystem.UI
                     string role =
                         user.Rows[0]["RoleName"].ToString();
 
+                    int userID = Convert.ToInt32(user.Rows[0]["UserID"]);
+                    Form dashboard;
+
+                    if (string.Equals(
+                            role?.Trim(),
+                            "Administrator",
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        dashboard = new Form1(userID, fullName, role);
+                    }
+                    else if (string.Equals(
+                                 role?.Trim(),
+                                 "Customer",
+                                 StringComparison.OrdinalIgnoreCase))
+                    {
+                        dashboard = new ProductDashboardForm();
+                    }
+                    else
+                    {
+                        MessageBox.Show(
+                            "Your account role does not have access to a dashboard.",
+                            "Access Denied",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning
+                        );
+                        return;
+                    }
+
                     MessageBox.Show(
                         "Welcome, " + fullName +
                         "!\nRole: " + role,
@@ -54,15 +82,6 @@ namespace ChickenEggSystem.UI
                     );
 
                     this.Hide();
-                    int userID = Convert.ToInt32(user.Rows[0]["UserID"]);
-
-                    Form dashboard = string.Equals(
-                        role?.Trim(),
-                        "Administrator",
-                        StringComparison.OrdinalIgnoreCase)
-                        ? new Form1(userID, fullName, role)
-                        : new ProductDashboardForm();
-
                     dashboard.ShowDialog();
 
                     if (!IsDisposed)

@@ -21,6 +21,22 @@ namespace ChickenEggSystem.DAL
                 connection.Open();
 
                 string query = @"
+                    IF OBJECT_ID(N'dbo.AuditLogs', N'U') IS NULL
+                    BEGIN
+                        CREATE TABLE dbo.AuditLogs
+                        (
+                            AuditLogID INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+                            UserID INT NOT NULL,
+                            ActionType NVARCHAR(100) NOT NULL,
+                            TableName NVARCHAR(128) NOT NULL,
+                            RecordID NVARCHAR(100) NOT NULL,
+                            Description NVARCHAR(MAX) NOT NULL,
+                            OldValue NVARCHAR(MAX) NULL,
+                            NewValue NVARCHAR(MAX) NULL,
+                            ActionDate DATETIME2 NOT NULL
+                        );
+                    END;
+
                     INSERT INTO dbo.AuditLogs
                     (
                         UserID,

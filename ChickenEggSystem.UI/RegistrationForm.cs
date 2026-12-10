@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
 using System.Linq;
+using ChickenEggSystem.BLL;
 
 namespace ChickenEggSystem.UI
 {
@@ -801,9 +802,18 @@ namespace ChickenEggSystem.UI
             }
         }
 
+        private void chkShowPassword_CheckedChanged(object sender, EventArgs e)
+        {
+            txtPassword.PasswordChar = ckbPassword.Checked ? '\0' : '*';
+            txtConfirmPassword.PasswordChar = ckbPassword.Checked ? '\0' : '*';
+        }
+
         private void btnRegister_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtLastname.Text) ||
+            if (string.IsNullOrWhiteSpace(txtUserName.Text) ||
+                string.IsNullOrWhiteSpace(txtPassword.Text) ||
+                string.IsNullOrWhiteSpace(txtConfirmPassword.Text) ||
+                string.IsNullOrWhiteSpace(txtLastname.Text) ||
                 string.IsNullOrWhiteSpace(txtFirstname.Text) ||
                 string.IsNullOrWhiteSpace(txtPhoneNum.Text) ||
                 string.IsNullOrWhiteSpace(txtEmail.Text) ||
@@ -818,6 +828,40 @@ namespace ChickenEggSystem.UI
                 return;
             }
 
+            if (txtPassword.Text != txtConfirmPassword.Text)
+            {
+                MessageBox.Show("Password and confirm password do not match.");
+                return;
+            }
+
+            string fullName = string.Join(" ", new[]
+            {
+                txtFirstname.Text.Trim(),
+                txtMiddlename.Text.Trim(),
+                txtLastname.Text.Trim()
+            }.Where(name => !string.IsNullOrWhiteSpace(name)));
+
+            UserService userService = new UserService();
+            string result = userService.RegisterUser(
+                fullName,
+                txtUserName.Text.Trim(),
+                txtPassword.Text,
+                txtConfirmPassword.Text
+            );
+
+            if (!result.StartsWith(
+                    "Registration successful!",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(
+                    result,
+                    "Registration Failed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
+            }
+
             try
             {
                 SaveRegistration();
@@ -825,17 +869,19 @@ namespace ChickenEggSystem.UI
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Could not save the registration:\n" + ex.Message,
-                    "Error",
+                    result + "\n\nThe account was created, but the additional registration details could not be exported:\n" + ex.Message,
+                    "Registration Complete",
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
+                    MessageBoxIcon.Warning
                 );
+                ClearForm();
                 return;
             }
 
             MessageBox.Show(
-                "REGISTRATION SUCCESSFUL!\n\n" +
-                "Name: " + txtFirstname.Text + " " +
+                "REGISTRATION SUCCESSFUL!\n" + result + "\n\n" +
+                "Username: " + txtUserName.Text +
+                "\nName: " + txtFirstname.Text + " " +
                 txtMiddlename.Text + " " + txtLastname.Text +
                 "\nPhone: " + txtPhoneNum.Text +
                 "\nEmail: " + txtEmail.Text +
@@ -845,7 +891,7 @@ namespace ChickenEggSystem.UI
                 "\nBarangay: " + txtBarangay.Text +
                 "\nStreet: " + txtStreetName.Text +
                 "\nPostal Code: " + txtPostalCode.Text +
-                "\n\nSaved to:\n" + RegistrationFile,
+                "\n\nAdditional registration details saved to:\n" + RegistrationFile,
                 "Registration Confirmation",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information
@@ -874,13 +920,14 @@ namespace ChickenEggSystem.UI
             if (isNewFile)
             {
                 sb.AppendLine(
-                    "DateRegistered,Lastname,Firstname,Middlename,Phone,Email," +
+                    "DateRegistered,Username,Lastname,Firstname,Middlename,Phone,Email," +
                     "Region,Province,Municipality,Barangay,Street,PostalCode");
             }
 
             sb.AppendLine(string.Join(",", new[]
             {
                 Csv(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")),
+                Csv(txtUserName.Text),
                 Csv(txtLastname.Text),
                 Csv(txtFirstname.Text),
                 Csv(txtMiddlename.Text),
@@ -899,6 +946,10 @@ namespace ChickenEggSystem.UI
 
         private void ClearForm()
         {
+            txtUserName.Clear();
+            txtPassword.Clear();
+            txtConfirmPassword.Clear();
+            ckbPassword.Checked = false;
             txtLastname.Clear();
             txtFirstname.Clear();
             txtMiddlename.Clear();
