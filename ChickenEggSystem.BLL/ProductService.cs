@@ -27,6 +27,20 @@ namespace ChickenEggSystem.BLL
                 productGroupID);
         }
 
+        public DataTable GetBreedsByProductCategory(
+            int productGroupID,
+            int categoryID)
+        {
+            if (productGroupID <= 0 || categoryID <= 0)
+            {
+                return new DataTable();
+            }
+
+            return productRepository.GetBreedsByProductCategory(
+                productGroupID,
+                categoryID);
+        }
+
         // Get products belonging to a selected group
         public DataTable GetProductsByGroup(int productGroupID)
         {
@@ -37,6 +51,20 @@ namespace ChickenEggSystem.BLL
 
             return productRepository.GetProductsByGroup(
                 productGroupID);
+        }
+
+        public DataTable GetProductsByCategory(
+            int productGroupID,
+            int categoryID)
+        {
+            if (productGroupID <= 0 || categoryID <= 0)
+            {
+                return new DataTable();
+            }
+
+            return productRepository.GetProductsByCategory(
+                productGroupID,
+                categoryID);
         }
     }
 }

@@ -74,8 +74,83 @@ namespace ChickenEggSystem.DAL
             return table;
         }
 
+        public DataTable GetBreedsByProductCategory(
+            int productGroupID,
+            int categoryID)
+        {
+            DataTable table = new DataTable();
+
+            using (SqlConnection connection =
+                   DatabaseConnection.GetConnection())
+            {
+                string query = @"
+                    SELECT DISTINCT
+                        B.BreedID,
+                        B.BreedName,
+                        BT.BreedTypeName,
+                        B.PrimaryPurpose,
+                        B.OriginCountry,
+                        B.Description
+                    FROM dbo.Breeds AS B
+                    LEFT JOIN dbo.BreedTypes AS BT
+                        ON B.BreedTypeID = BT.BreedTypeID
+                    LEFT JOIN dbo.BreedCategoryMap AS BCM
+                        ON B.BreedID = BCM.BreedID
+                    LEFT JOIN dbo.BreedCategories AS BC
+                        ON BCM.BreedCategoryID = BC.BreedCategoryID
+                    WHERE B.IsActive = 1
+                      AND EXISTS (
+                          SELECT 1
+                          FROM dbo.ProductCategories AS PC
+                          INNER JOIN dbo.ProductGroupClassifications AS PGC
+                              ON PC.CategoryID = PGC.CategoryID
+                          WHERE PC.CategoryID = @CategoryID
+                            AND PGC.ProductGroupID = @ProductGroupID
+                            AND (
+                                PC.CategoryName IN ('Rooster', 'Chick')
+                                OR PC.CategoryName = BC.CategoryName
+                                OR PC.CategoryName = BC.CategoryName + ' Chicken'
+                                OR (PC.CategoryName IN ('Eggs', 'Hatching Egg')
+                                    AND BC.CategoryName = 'Egg')
+                            )
+                      )
+                    ORDER BY B.BreedName;";
+
+                using (SqlCommand command =
+                       new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue(
+                        "@ProductGroupID", productGroupID);
+                    command.Parameters.AddWithValue(
+                        "@CategoryID", categoryID);
+
+                    using (SqlDataAdapter adapter =
+                           new SqlDataAdapter(command))
+                    {
+                        adapter.Fill(table);
+                    }
+                }
+            }
+
+            return table;
+        }
+
         // 3. Retrieve products and their available inventory
         public DataTable GetProductsByGroup(int productGroupID)
+        {
+            return GetProductsByGroupAndCategory(productGroupID, null);
+        }
+
+        public DataTable GetProductsByCategory(
+            int productGroupID,
+            int categoryID)
+        {
+            return GetProductsByGroupAndCategory(productGroupID, categoryID);
+        }
+
+        private DataTable GetProductsByGroupAndCategory(
+            int productGroupID,
+            int? categoryID)
         {
             DataTable table = new DataTable();
 
@@ -110,6 +185,7 @@ namespace ChickenEggSystem.DAL
                     LEFT JOIN dbo.ProductInventory PI
                         ON P.ProductID = PI.ProductID
                     WHERE P.ProductGroupID = @ProductGroupID
+                      AND (@CategoryID IS NULL OR P.CategoryID = @CategoryID)
                       AND P.IsActive = 1
                       AND P.IsArchived = 0
                     ORDER BY P.ProductName;";
@@ -119,6 +195,10 @@ namespace ChickenEggSystem.DAL
                 {
                     command.Parameters.AddWithValue(
                         "@ProductGroupID", productGroupID);
+                    command.Parameters.AddWithValue(
+                        "@CategoryID", categoryID.HasValue
+                            ? categoryID.Value
+                            : DBNull.Value);
 
                     using (SqlDataAdapter adapter =
                            new SqlDataAdapter(command))
