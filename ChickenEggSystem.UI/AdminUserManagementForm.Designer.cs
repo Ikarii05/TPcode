@@ -177,9 +177,9 @@
             btnClose.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnClose.Location = new Point(574, 541);
             btnClose.Name = "btnClose";
-            btnClose.Size = new Size(123, 29);
+            btnClose.Size = new Size(196, 29);
             btnClose.TabIndex = 12;
-            btnClose.Text = "CLOSE";
+            btnClose.Text = "BACK TO DASHBOARD";
             btnClose.UseVisualStyleBackColor = true;
             btnClose.Click += btnClose_Click;
             // 

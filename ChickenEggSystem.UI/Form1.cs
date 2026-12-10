@@ -71,8 +71,12 @@ namespace ChickenEggSystem.UI
                 );
             this.Hide();
 
-            adminForm.ShowDialog();
-            this.Close();
+            adminForm.ShowDialog(this);
+            if (!IsDisposed)
+            {
+                Show();
+                Activate();
+            }
         }
     }
 }
