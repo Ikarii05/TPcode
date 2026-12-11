@@ -123,6 +123,31 @@ namespace ChickenEggSystem.UI
             }
         }
 
+        private void btnViewOrder_Click(object sender, EventArgs e)
+        {
+            if (!string.Equals(
+                LoggedInRole,
+                "Administrator",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(
+                    "Only administrators can view orders.",
+                    "Access Denied",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            using AdminViewOrder orderForm = new AdminViewOrder();
+            Hide();
+            orderForm.ShowDialog(this);
+            if (!IsDisposed)
+            {
+                Show();
+                Activate();
+            }
+        }
+
         private void btnLogout_Click(object sender, EventArgs e)
         {
             Close(); 

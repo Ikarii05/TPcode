@@ -73,6 +73,7 @@
             button1.TabIndex = 2;
             button1.Text = "VIEW ORDER";
             button1.UseVisualStyleBackColor = true;
+            button1.Click += btnViewOrder_Click;
             // 
             // Form1
             // 

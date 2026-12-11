@@ -218,6 +218,12 @@ namespace ChickenEggSystem.UI
             dashboard?.Close();
         }
 
+        private void btnOrderHistory_Click(object sender, EventArgs e)
+        {
+            using UserOrderHistoryForm orderHistoryForm = new UserOrderHistoryForm(userID);
+            orderHistoryForm.ShowDialog(this);
+        }
+
         private void btnBackUserProfile_Click(object sender, EventArgs e)
         {
             Close();

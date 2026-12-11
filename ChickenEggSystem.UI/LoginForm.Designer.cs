@@ -28,7 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
-            lblTitle = new Label();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LoginForm));
             label1 = new Label();
             label2 = new Label();
             txtUsername = new TextBox();
@@ -39,62 +39,51 @@
             btnRegister = new Button();
             SuspendLayout();
             // 
-            // lblTitle
-            // 
-            lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblTitle.Location = new Point(139, 24);
-            lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(318, 28);
-            lblTitle.TabIndex = 0;
-            lblTitle.Text = "CHICKEN EGG ORDERING LOGIN";
-            // 
             // label1
             // 
             label1.AutoSize = true;
-            label1.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label1.Location = new Point(30, 92);
+            label1.BackColor = Color.Transparent;
+            label1.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label1.Location = new Point(26, 142);
             label1.Name = "label1";
-            label1.Size = new Size(99, 28);
+            label1.Size = new Size(83, 21);
             label1.TabIndex = 1;
             label1.Text = "Username";
             // 
             // label2
             // 
             label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label2.Location = new Point(30, 228);
+            label2.BackColor = Color.Transparent;
+            label2.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label2.Location = new Point(26, 233);
             label2.Name = "label2";
-            label2.Size = new Size(93, 28);
+            label2.Size = new Size(79, 21);
             label2.TabIndex = 2;
             label2.Text = "Password";
             // 
             // txtUsername
             // 
             txtUsername.Font = new Font("Segoe UI", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtUsername.Location = new Point(39, 140);
-            txtUsername.Margin = new Padding(3, 4, 3, 4);
+            txtUsername.Location = new Point(34, 171);
             txtUsername.Name = "txtUsername";
-            txtUsername.Size = new Size(485, 39);
+            txtUsername.Size = new Size(425, 33);
             txtUsername.TabIndex = 3;
             // 
             // txtPassword
             // 
             txtPassword.Font = new Font("Segoe UI", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtPassword.Location = new Point(39, 280);
-            txtPassword.Margin = new Padding(3, 4, 3, 4);
+            txtPassword.Location = new Point(34, 263);
             txtPassword.Name = "txtPassword";
-            txtPassword.Size = new Size(485, 39);
+            txtPassword.Size = new Size(425, 33);
             txtPassword.TabIndex = 4;
             txtPassword.UseSystemPasswordChar = true;
             // 
             // btnLogin
             // 
             btnLogin.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnLogin.Location = new Point(70, 387);
-            btnLogin.Margin = new Padding(3, 4, 3, 4);
+            btnLogin.Location = new Point(61, 365);
             btnLogin.Name = "btnLogin";
-            btnLogin.Size = new Size(202, 51);
+            btnLogin.Size = new Size(177, 38);
             btnLogin.TabIndex = 5;
             btnLogin.Text = "LOGIN";
             btnLogin.UseVisualStyleBackColor = true;
@@ -103,10 +92,9 @@
             // btnExit
             // 
             btnExit.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnExit.Location = new Point(279, 387);
-            btnExit.Margin = new Padding(3, 4, 3, 4);
+            btnExit.Location = new Point(244, 365);
             btnExit.Name = "btnExit";
-            btnExit.Size = new Size(197, 51);
+            btnExit.Size = new Size(172, 38);
             btnExit.TabIndex = 6;
             btnExit.Text = "EXIT";
             btnExit.UseVisualStyleBackColor = true;
@@ -115,13 +103,14 @@
             // chkShowPassword
             // 
             chkShowPassword.AutoSize = true;
-            chkShowPassword.Location = new Point(39, 332);
-            chkShowPassword.Margin = new Padding(3, 4, 3, 4);
+            chkShowPassword.BackColor = Color.Transparent;
+            chkShowPassword.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            chkShowPassword.Location = new Point(34, 299);
             chkShowPassword.Name = "chkShowPassword";
-            chkShowPassword.Size = new Size(132, 24);
+            chkShowPassword.Size = new Size(109, 19);
             chkShowPassword.TabIndex = 7;
             chkShowPassword.Text = "Show Password";
-            chkShowPassword.UseVisualStyleBackColor = true;
+            chkShowPassword.UseVisualStyleBackColor = false;
             chkShowPassword.CheckedChanged += chkShowPassword_CheckedChanged;
             // 
             // btnRegister
@@ -129,10 +118,9 @@
             btnRegister.BackColor = Color.LightBlue;
             btnRegister.FlatStyle = FlatStyle.Flat;
             btnRegister.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnRegister.Location = new Point(178, 445);
-            btnRegister.Margin = new Padding(3, 4, 3, 4);
+            btnRegister.Location = new Point(156, 415);
             btnRegister.Name = "btnRegister";
-            btnRegister.Size = new Size(206, 53);
+            btnRegister.Size = new Size(180, 40);
             btnRegister.TabIndex = 8;
             btnRegister.Text = "CREATE ACCOUNT";
             btnRegister.UseVisualStyleBackColor = false;
@@ -140,9 +128,12 @@
             // 
             // LoginForm
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(553, 548);
+            BackColor = SystemColors.Control;
+            BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
+            BackgroundImageLayout = ImageLayout.Stretch;
+            ClientSize = new Size(500, 502);
             Controls.Add(btnRegister);
             Controls.Add(chkShowPassword);
             Controls.Add(btnExit);
@@ -151,9 +142,9 @@
             Controls.Add(txtUsername);
             Controls.Add(label2);
             Controls.Add(label1);
-            Controls.Add(lblTitle);
+            DoubleBuffered = true;
             FormBorderStyle = FormBorderStyle.FixedSingle;
-            Margin = new Padding(3, 4, 3, 4);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             MaximizeBox = false;
             Name = "LoginForm";
             StartPosition = FormStartPosition.CenterScreen;
@@ -164,8 +155,6 @@
         }
 
         #endregion
-
-        private Label lblTitle;
         private Label label1;
         private Label label2;
         private TextBox txtUsername;

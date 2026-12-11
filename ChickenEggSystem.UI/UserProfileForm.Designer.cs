@@ -65,6 +65,7 @@
             btnAddPayment = new Button();
             btnNewAddress = new Button();
             button1 = new Button();
+            btnOrderHistory = new Button();
             panel1.SuspendLayout();
             SuspendLayout();
             // 
@@ -400,11 +401,22 @@
             button1.UseVisualStyleBackColor = true;
             button1.Click += btnLogout_Click;
             // 
+            // btnOrderHistory
+            // 
+            btnOrderHistory.Location = new Point(290, 557);
+            btnOrderHistory.Name = "btnOrderHistory";
+            btnOrderHistory.Size = new Size(131, 23);
+            btnOrderHistory.TabIndex = 46;
+            btnOrderHistory.Text = "View Order History";
+            btnOrderHistory.UseVisualStyleBackColor = true;
+            btnOrderHistory.Click += btnOrderHistory_Click;
+            // 
             // UserProfileForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(746, 594);
+            Controls.Add(btnOrderHistory);
             Controls.Add(button1);
             Controls.Add(btnNewAddress);
             Controls.Add(btnAddPayment);
@@ -493,5 +505,6 @@
         private Button btnAddPayment;
         private Button btnNewAddress;
         private Button button1;
+        private Button btnOrderHistory;
     }
 }

@@ -65,6 +65,7 @@
             btnClose.TabIndex = 6;
             btnClose.Text = "BACK TO DASHBOARD";
             btnClose.UseVisualStyleBackColor = true;
+            btnClose.Click += btnClose_Click;
             // 
             // AdminViewOrder
             // 

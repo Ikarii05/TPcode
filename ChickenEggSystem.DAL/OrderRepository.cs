@@ -6,6 +6,48 @@ namespace ChickenEggSystem.DAL
 {
     public class OrderRepository
     {
+        public System.Data.DataTable GetOrderHistory(int userID)
+        {
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+            EnsureOrderTables(connection);
+
+            const string query = @"
+                SELECT
+                    O.OrderID,
+                    O.DateCreated,
+                    O.OrderStatus,
+                    O.PaymentMethod,
+                    O.Subtotal,
+                    O.DeliveryFee,
+                    O.TotalAmount,
+                    O.RecipientName,
+                    O.ContactNumber,
+                    O.Street,
+                    O.Barangay,
+                    O.Municipality,
+                    O.Province,
+                    O.PostalCode,
+                    OI.ProductName,
+                    OI.SalesUnit,
+                    OI.Quantity,
+                    OI.UnitPrice,
+                    OI.LineTotal
+                FROM dbo.CustomerOrders AS O
+                INNER JOIN dbo.Customers AS C ON C.CustomerID = O.CustomerID
+                LEFT JOIN dbo.CustomerOrderItems AS OI ON OI.OrderID = O.OrderID
+                WHERE C.UserID = @UserID
+                ORDER BY O.DateCreated DESC, O.OrderID DESC, OI.ProductName;";
+
+            using SqlCommand command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@UserID", userID);
+            using Microsoft.Data.SqlClient.SqlDataAdapter adapter =
+                new Microsoft.Data.SqlClient.SqlDataAdapter(command);
+            System.Data.DataTable history = new System.Data.DataTable();
+            adapter.Fill(history);
+            return history;
+        }
+
         public long PlaceOrder(
             int userID,
             string paymentMethod,
