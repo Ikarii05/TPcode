@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Windows.Forms;
 using Microsoft.Data.SqlClient;
+using ChickenEggSystem.BLL;
 using ChickenEggSystem.DAL;
 
 namespace ChickenEggSystem.UI
@@ -16,6 +17,7 @@ namespace ChickenEggSystem.UI
         private readonly ShoppingCartRepository shoppingCartRepository =
             new ShoppingCartRepository();
         private readonly OrderRepository orderRepository = new OrderRepository();
+        private readonly UserService userService = new UserService();
         private decimal deliveryFee;
         private bool customerInformationAvailable;
 
@@ -23,6 +25,7 @@ namespace ChickenEggSystem.UI
         {
             InitializeComponent();
             AppIcon.Apply(this);
+            ConfigureDeliveryAddressLayout();
 
             this.userID = userID;
             this.productID = productID;
@@ -35,6 +38,26 @@ namespace ChickenEggSystem.UI
             LoadPaymentMethods();
             bool hasItems = LoadOrderSummary();
             button2.Enabled = customerInformationAvailable && hasItems;
+        }
+
+        private void ConfigureDeliveryAddressLayout()
+        {
+            label6.Text = "Delivery address:";
+            foreach (Control control in Controls)
+            {
+                if (control != txtDeliveryAddress && control.Location.Y >= 139)
+                {
+                    control.Location = new Point(
+                        control.Location.X,
+                        control.Location.Y + 41);
+                }
+            }
+
+            txtDeliveryAddress.Location = new Point(166, 115);
+            txtDeliveryAddress.Size = new Size(490, 55);
+            txtDeliveryAddress.Multiline = true;
+            txtDeliveryAddress.ScrollBars = ScrollBars.Vertical;
+            ClientSize = new Size(ClientSize.Width, ClientSize.Height + 41);
         }
 
         private bool LoadCustomerInformation()
@@ -74,16 +97,17 @@ namespace ChickenEggSystem.UI
 
                 lblCustomerNameCheckout.Text = ReadColumn(reader, "FullName");
                 lblContactNumberCheckout.Text = ReadColumn(reader, "ContactNumber");
-                string street = ReadColumn(reader, "Street");
-                string barangay = ReadColumn(reader, "Barangay");
-                string municipality = ReadColumn(reader, "Municipality");
                 string province = ReadColumn(reader, "Province");
-                string postalCode = ReadColumn(reader, "PostalCode");
-                lblAddressCheckout.Text = string.Join(", ", new[]
-                    { street, barangay, municipality, province, postalCode }
-                    .Where(part => !string.IsNullOrWhiteSpace(part)));
+                txtDeliveryAddress.Text = string.Join(", ", new[]
+                {
+                    ReadColumn(reader, "Street"),
+                    ReadColumn(reader, "Barangay"),
+                    ReadColumn(reader, "Municipality"),
+                    province,
+                    ReadColumn(reader, "PostalCode")
+                });
 
-                if (string.IsNullOrWhiteSpace(street) ||
+                if (string.IsNullOrWhiteSpace(txtDeliveryAddress.Text) ||
                     string.IsNullOrWhiteSpace(province) ||
                     string.IsNullOrWhiteSpace(lblContactNumberCheckout.Text))
                 {
@@ -170,12 +194,53 @@ namespace ChickenEggSystem.UI
         private void LoadPaymentMethods()
         {
             cmbPaymentMethod.Items.Clear();
+            cmbPaymentMethod.Items.AddRange(new object[]
+            {
+                "Cash",
+                "GCash",
+                "Bank Transfer",
+                "Card"
+            });
 
-            cmbPaymentMethod.Items.Add("Cash");
-            cmbPaymentMethod.Items.Add("GCash");
-            cmbPaymentMethod.Items.Add("Bank Transfer");
+            try
+            {
+                string savedPaymentMethod = userService.GetCustomerPaymentMethod(userID).Trim();
+                if (string.IsNullOrWhiteSpace(savedPaymentMethod))
+                {
+                    cmbPaymentMethod.SelectedIndex = -1;
+                    return;
+                }
 
-            cmbPaymentMethod.SelectedIndex = -1;
+                int savedMethodIndex = -1;
+                for (int i = 0; i < cmbPaymentMethod.Items.Count; i++)
+                {
+                    if (string.Equals(
+                        Convert.ToString(cmbPaymentMethod.Items[i]),
+                        savedPaymentMethod,
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        savedMethodIndex = i;
+                        break;
+                    }
+                }
+
+                if (savedMethodIndex < 0)
+                {
+                    cmbPaymentMethod.Items.Add(savedPaymentMethod);
+                    savedMethodIndex = cmbPaymentMethod.Items.Count - 1;
+                }
+
+                cmbPaymentMethod.SelectedIndex = savedMethodIndex;
+            }
+            catch (Exception ex)
+            {
+                cmbPaymentMethod.SelectedIndex = -1;
+                MessageBox.Show(
+                    "Could not load your saved payment method: " + ex.Message,
+                    "Payment Method",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
         }
 
         // GET SELECTED PAYMENT METHOD
@@ -244,6 +309,36 @@ namespace ChickenEggSystem.UI
             if (string.IsNullOrWhiteSpace(paymentMethod))
                 return;
 
+            string[] addressParts = txtDeliveryAddress.Text.Split(',');
+            if (addressParts.Length < 4 ||
+                string.IsNullOrWhiteSpace(addressParts[0]) ||
+                string.IsNullOrWhiteSpace(addressParts[3]))
+            {
+                MessageBox.Show(
+                    "Enter the full delivery address as street, barangay, municipality, province, and optional postal code, separated by commas.",
+                    "Delivery Address",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                txtDeliveryAddress.Focus();
+                return;
+            }
+
+            try
+            {
+                deliveryFee = GetDeliveryFee(addressParts[3].Trim());
+                lblDeliveryFeeValue.Text = deliveryFee.ToString("0.00");
+                lblTotal.Text = (Convert.ToDecimal(lblSubTotal.Text) + deliveryFee).ToString("0.00");
+            }
+            catch (InvalidOperationException ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Delivery Unavailable",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
             DialogResult confirmation = MessageBox.Show(
                 "Place this order using " + paymentMethod + " for ₱" +
                 lblTotal.Text + "?",
@@ -261,7 +356,8 @@ namespace ChickenEggSystem.UI
                     paymentMethod,
                     deliveryFee,
                     productID,
-                    productQuantity);
+                    productQuantity,
+                    txtDeliveryAddress.Text.Trim());
                 MessageBox.Show(
                     "Your order was placed successfully. Order number: " + orderID,
                     "Order Placed",

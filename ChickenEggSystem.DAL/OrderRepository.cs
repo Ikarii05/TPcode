@@ -6,6 +6,45 @@ namespace ChickenEggSystem.DAL
 {
     public class OrderRepository
     {
+        public System.Data.DataTable GetAdminOrders(string? statusFilter = null)
+        {
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+            EnsureOrderTables(connection);
+
+            const string query = @"
+                SELECT
+                    O.OrderID,
+                    O.DateCreated,
+                    O.OrderStatus,
+                    O.PaymentMethod,
+                    O.RecipientName,
+                    O.ContactNumber,
+                    O.Street,
+                    O.Barangay,
+                    O.Municipality,
+                    O.Province,
+                    O.PostalCode,
+                    O.Subtotal,
+                    O.DeliveryFee,
+                    O.TotalAmount
+                FROM dbo.CustomerOrders AS O
+                WHERE (@StatusFilter IS NULL OR O.OrderStatus = @StatusFilter)
+                ORDER BY O.DateCreated DESC, O.OrderID DESC;";
+
+            using SqlCommand command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue(
+                "@StatusFilter",
+                string.IsNullOrWhiteSpace(statusFilter)
+                    ? DBNull.Value
+                    : statusFilter);
+            using Microsoft.Data.SqlClient.SqlDataAdapter adapter =
+                new Microsoft.Data.SqlClient.SqlDataAdapter(command);
+            System.Data.DataTable orders = new System.Data.DataTable();
+            adapter.Fill(orders);
+            return orders;
+        }
+
         public System.Data.DataTable GetOrderHistory(int userID)
         {
             using SqlConnection connection = DatabaseConnection.GetConnection();
@@ -53,7 +92,8 @@ namespace ChickenEggSystem.DAL
             string paymentMethod,
             decimal deliveryFee,
             long? productID = null,
-            int productQuantity = 1)
+            int productQuantity = 1,
+            string? deliveryAddress = null)
         {
             if (productID.HasValue && productQuantity < 1)
                 throw new ArgumentOutOfRangeException(nameof(productQuantity));
@@ -105,6 +145,24 @@ namespace ChickenEggSystem.DAL
                     municipality = ReadString(reader, "Municipality");
                     province = ReadString(reader, "Province");
                     postalCode = ReadString(reader, "PostalCode");
+                }
+
+                if (!string.IsNullOrWhiteSpace(deliveryAddress))
+                {
+                    string[] addressParts = deliveryAddress.Split(',');
+                    if (addressParts.Length < 4)
+                    {
+                        throw new InvalidOperationException(
+                            "Enter the full delivery address as street, barangay, municipality, province, and optional postal code, separated by commas.");
+                    }
+
+                    street = addressParts[0].Trim();
+                    barangay = addressParts[1].Trim();
+                    municipality = addressParts[2].Trim();
+                    province = addressParts[3].Trim();
+                    postalCode = addressParts.Length > 4
+                        ? string.Join(",", addressParts[4..]).Trim()
+                        : string.Empty;
                 }
 
                 if (string.IsNullOrWhiteSpace(recipientName) ||

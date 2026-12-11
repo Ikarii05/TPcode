@@ -32,7 +32,12 @@ namespace ChickenEggSystem.UI
             productGroupID = groupID;
             lstCategories.SelectedIndexChanged += lstCategories_SelectedIndexChanged;
 
-            lblGroupTitle.Text = groupName.ToUpper() + " PRODUCTS";
+            bool herbsUnavailable = productGroupID == 5;
+            btnAddToWishlist.Enabled = !herbsUnavailable;
+            btnAddToCart.Enabled = !herbsUnavailable;
+            btnBuyNow.Enabled = !herbsUnavailable;
+            lblGroupTitle.Text = groupName.ToUpper() + " PRODUCTS" +
+                (herbsUnavailable ? " (UNAVAILABLE TO CUSTOMERS)" : "");
             LoadGroupData();
         }
         private void LoadGroupData()
@@ -91,13 +96,61 @@ namespace ChickenEggSystem.UI
                 dgvProducts.DataSource = productService.GetBreedsByProductCategory(
                     productGroupID,
                     categoryID);
-                btnAddToWishlist.Enabled = true;
+                ConfigureProductGridColumns();
+                btnAddToWishlist.Enabled = productGroupID != 5;
                 return;
             }
 
             dgvProducts.DataSource = products;
-            btnAddToWishlist.Enabled = true;
+            ConfigureProductGridColumns();
+            btnAddToWishlist.Enabled = productGroupID != 5;
         }
+
+        private void ConfigureProductGridColumns()
+        {
+            string[] columnsToConfigure =
+            {
+                "BreedID",
+                "ProductID",
+                "CategoryName",
+                "InventoryUnit",
+                "QuantityReserved",
+                "QuantityOnHand"
+            };
+
+            foreach (string columnName in columnsToConfigure)
+            {
+                if (dgvProducts.Columns.Contains(columnName))
+                {
+                    bool shouldHide = columnName switch
+                    {
+                        "BreedID" => productGroupID == 2,
+                        "ProductID" => productGroupID == 3 || productGroupID == 4 || productGroupID == 5,
+                        "CategoryName" => productGroupID == 3 || productGroupID == 5,
+                        "InventoryUnit" => productGroupID == 4,
+                        "QuantityReserved" or "QuantityOnHand" => productGroupID == 3 || productGroupID == 4 || productGroupID == 5,
+                        _ => false
+                    };
+                    dgvProducts.Columns[columnName].Visible = !shouldHide;
+                }
+            }
+        }
+
+        private bool EnsureProductAvailableForCustomers()
+        {
+            if (productGroupID != 5)
+            {
+                return true;
+            }
+
+            MessageBox.Show(
+                "Herb products are currently unavailable to customers.",
+                "Products Unavailable",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            return false;
+        }
+
         private bool GetSelectedProduct()
         {
             if (dgvProducts.CurrentRow == null)
@@ -162,6 +215,9 @@ namespace ChickenEggSystem.UI
 
         private void btnAddToCart_Click(object sender, EventArgs e)
         {
+            if (!EnsureProductAvailableForCustomers())
+                return;
+
             if (!GetSelectedProduct())
                 return;
 
@@ -201,6 +257,9 @@ namespace ChickenEggSystem.UI
 
         private void btnBuyNow_Click(object sender, EventArgs e)
         {
+            if (!EnsureProductAvailableForCustomers())
+                return;
+
             if (!GetSelectedProduct())
                 return;
 
@@ -257,7 +316,7 @@ namespace ChickenEggSystem.UI
                 MinimizeBox = false,
                 MaximizeBox = false,
                 ShowInTaskbar = false,
-                ClientSize = new Size(310, 145)
+                ClientSize = new Size(310, 175)
             };
 
             Label prompt = new Label
@@ -274,23 +333,36 @@ namespace ChickenEggSystem.UI
                 Location = new Point(18, 48),
                 Width = 270
             };
+            Label totalPrice = new Label
+            {
+                AutoSize = true,
+                Location = new Point(18, 82)
+            };
+            void UpdateTotalPrice(object? sender, EventArgs e)
+            {
+                totalPrice.Text = "Total: ₱" + (selectedProductPrice * quantityInput.Value).ToString("N2");
+            }
+            quantityInput.ValueChanged += UpdateTotalPrice;
+            UpdateTotalPrice(quantityInput, EventArgs.Empty);
+
             Button confirmButton = new Button
             {
                 Text = "Continue",
                 DialogResult = DialogResult.OK,
-                Location = new Point(105, 95),
+                Location = new Point(105, 125),
                 Width = 85
             };
             Button cancelButton = new Button
             {
                 Text = "Cancel",
                 DialogResult = DialogResult.Cancel,
-                Location = new Point(200, 95),
+                Location = new Point(200, 125),
                 Width = 85
             };
 
             quantityForm.Controls.Add(prompt);
             quantityForm.Controls.Add(quantityInput);
+            quantityForm.Controls.Add(totalPrice);
             quantityForm.Controls.Add(confirmButton);
             quantityForm.Controls.Add(cancelButton);
             quantityForm.AcceptButton = confirmButton;
@@ -382,6 +454,9 @@ namespace ChickenEggSystem.UI
 
         private void btnAddToWishlist_Click(object sender, EventArgs e)
         {
+            if (!EnsureProductAvailableForCustomers())
+                return;
+
             if (productGroupID == 2 &&
                 dgvProducts.Columns.Contains("BreedID") &&
                 !dgvProducts.Columns.Contains("ProductID"))

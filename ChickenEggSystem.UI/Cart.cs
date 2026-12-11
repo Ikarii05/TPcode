@@ -34,6 +34,8 @@ namespace ChickenEggSystem.UI
                 dgvCart.DataSource = cartItems;
                 if (dgvCart.Columns.Contains("ProductID"))
                     dgvCart.Columns["ProductID"].Visible = false;
+                if (dgvCart.Columns.Contains("LineTotal"))
+                    dgvCart.Columns["LineTotal"].DefaultCellStyle.Format = "0.00";
 
                 decimal subtotal = 0m;
                 foreach (DataRow item in cartItems.Rows)
@@ -108,9 +110,16 @@ namespace ChickenEggSystem.UI
                 return;
             }
 
-            using CheckoutForm checkoutForm = new CheckoutForm(userID);
-            if (checkoutForm.ShowDialog(this) == DialogResult.OK)
-                LoadCart();
+            Hide();
+            try
+            {
+                using CheckoutForm checkoutForm = new CheckoutForm(userID);
+                checkoutForm.ShowDialog();
+            }
+            finally
+            {
+                Close();
+            }
         }
     }
 }

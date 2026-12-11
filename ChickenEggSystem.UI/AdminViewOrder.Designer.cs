@@ -31,6 +31,8 @@
             dgvOrder = new DataGridView();
             lblTitle = new Label();
             btnClose = new Button();
+            lblStatusFilter = new Label();
+            cmbStatusFilter = new ComboBox();
             ((System.ComponentModel.ISupportInitialize)dgvOrder).BeginInit();
             SuspendLayout();
             // 
@@ -67,11 +69,31 @@
             btnClose.UseVisualStyleBackColor = true;
             btnClose.Click += btnClose_Click;
             // 
+            // lblStatusFilter
+            // 
+            lblStatusFilter.AutoSize = true;
+            lblStatusFilter.Location = new Point(41, 22);
+            lblStatusFilter.Name = "lblStatusFilter";
+            lblStatusFilter.Size = new Size(69, 15);
+            lblStatusFilter.TabIndex = 7;
+            lblStatusFilter.Text = "Order status:";
+            // 
+            // cmbStatusFilter
+            // 
+            cmbStatusFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbStatusFilter.Location = new Point(116, 18);
+            cmbStatusFilter.Name = "cmbStatusFilter";
+            cmbStatusFilter.Size = new Size(180, 23);
+            cmbStatusFilter.TabIndex = 8;
+            cmbStatusFilter.SelectedIndexChanged += cmbStatusFilter_SelectedIndexChanged;
+            // 
             // AdminViewOrder
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1257, 578);
+            Controls.Add(cmbStatusFilter);
+            Controls.Add(lblStatusFilter);
             Controls.Add(btnClose);
             Controls.Add(lblTitle);
             Controls.Add(dgvOrder);
@@ -88,5 +110,7 @@
         private DataGridView dgvOrder;
         private Label lblTitle;
         private Button btnClose;
+        private Label lblStatusFilter;
+        private ComboBox cmbStatusFilter;
     }
 }

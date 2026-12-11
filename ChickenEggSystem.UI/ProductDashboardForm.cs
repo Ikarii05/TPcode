@@ -21,34 +21,40 @@ namespace ChickenEggSystem.UI
 
         private void pnlLiveChicken_Click(object sender, EventArgs e)
         {
-            ProductGroupProductsForm productsForm =
-    new ProductGroupProductsForm(2, "Live Chicken", userID);
-
-            productsForm.ShowDialog();
+            OpenDestination(new ProductGroupProductsForm(2, "Live Chicken", userID));
         }
 
         private void pnlDressedChicken_Click(object sender, EventArgs e)
         {
-            ProductGroupProductsForm productsForm =
-    new ProductGroupProductsForm(3, "Dressed Chicken", userID);
-
-            productsForm.ShowDialog();
+            OpenDestination(new ProductGroupProductsForm(3, "Dressed Chicken", userID));
         }
 
         private void pnlEggs_Click(object sender, EventArgs e)
         {
-            ProductGroupProductsForm productsForm =
-    new ProductGroupProductsForm(4, "Eggs", userID);
-
-            productsForm.ShowDialog();
+            OpenDestination(new ProductGroupProductsForm(4, "Eggs", userID));
         }
 
         private void pnlHerbs_Click(object sender, EventArgs e)
         {
-            ProductGroupProductsForm productsForm =
-    new ProductGroupProductsForm(5, "Herbs", userID);
+            OpenDestination(new ProductGroupProductsForm(5, "Herbs", userID));
+        }
 
-            productsForm.ShowDialog();
+        private void OpenDestination(Form destination)
+        {
+            Hide();
+            try
+            {
+                destination.ShowDialog(this);
+            }
+            finally
+            {
+                destination.Dispose();
+                if (!IsDisposed)
+                {
+                    Show();
+                    Activate();
+                }
+            }
         }
 
         private void btnWishlist_Click(object sender, EventArgs e)
@@ -64,14 +70,12 @@ namespace ChickenEggSystem.UI
                 return;
             }
 
-            using WishlistForm wishlistForm = new WishlistForm(userID);
-            wishlistForm.ShowDialog(this);
+            OpenDestination(new WishlistForm(userID));
         }
 
         private void btnCart_Click(object sender, EventArgs e)
         {
-            using Cart cartForm = new Cart(userID);
-            cartForm.ShowDialog(this);
+            OpenDestination(new Cart(userID));
         }
 
         private void btnMore_Click(object sender, EventArgs e)

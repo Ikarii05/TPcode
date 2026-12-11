@@ -36,7 +36,7 @@
             label6 = new Label();
             lblCustomerNameCheckout = new Label();
             lblContactNumberCheckout = new Label();
-            lblAddressCheckout = new Label();
+            txtDeliveryAddress = new TextBox();
             label7 = new Label();
             dgvOrderSummary = new DataGridView();
             label8 = new Label();
@@ -125,17 +125,17 @@
             lblContactNumberCheckout.AutoSize = true;
             lblContactNumberCheckout.Location = new Point(166, 100);
             lblContactNumberCheckout.Name = "lblContactNumberCheckout";
-            lblContactNumberCheckout.Size = new Size(56, 15);
+            lblContactNumberCheckout.Size = new Size(49, 15);
             lblContactNumberCheckout.TabIndex = 7;
-            lblContactNumberCheckout.Text = "numnber";
+            lblContactNumberCheckout.Text = "number";
             // 
-            // lblAddressCheckout
+            // txtDeliveryAddress
             // 
-            lblAddressCheckout.Location = new Point(166, 115);
-            lblAddressCheckout.Name = "lblAddressCheckout";
-            lblAddressCheckout.Size = new Size(490, 24);
-            lblAddressCheckout.TabIndex = 8;
-            lblAddressCheckout.Text = "Address";
+            txtDeliveryAddress.Location = new Point(166, 115);
+            txtDeliveryAddress.MaxLength = 250;
+            txtDeliveryAddress.Name = "txtDeliveryAddress";
+            txtDeliveryAddress.Size = new Size(490, 23);
+            txtDeliveryAddress.TabIndex = 8;
             // 
             // label7
             // 
@@ -170,11 +170,12 @@
             // 
             lblSubTotal.AllowDrop = true;
             lblSubTotal.AutoSize = true;
+            lblSubTotal.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblSubTotal.Location = new Point(603, 312);
             lblSubTotal.Name = "lblSubTotal";
-            lblSubTotal.Size = new Size(95, 15);
+            lblSubTotal.Size = new Size(146, 21);
             lblSubTotal.TabIndex = 12;
-            lblSubTotal.Text = "sub tottal it prod";
+            lblSubTotal.Text = "sub total of product";
             // 
             // label10
             // 
@@ -188,9 +189,10 @@
             // lblDeliveryFeeValue
             // 
             lblDeliveryFeeValue.AutoSize = true;
+            lblDeliveryFeeValue.Font = new Font("Segoe UI", 12F);
             lblDeliveryFeeValue.Location = new Point(624, 327);
             lblDeliveryFeeValue.Name = "lblDeliveryFeeValue";
-            lblDeliveryFeeValue.Size = new Size(28, 15);
+            lblDeliveryFeeValue.Size = new Size(40, 21);
             lblDeliveryFeeValue.TabIndex = 14;
             lblDeliveryFeeValue.Text = "0.00";
             lblDeliveryFeeValue.Click += label11_Click;
@@ -198,9 +200,10 @@
             // label12
             // 
             label12.AutoSize = true;
+            label12.Font = new Font("Segoe UI", 12F);
             label12.Location = new Point(603, 327);
             label12.Name = "label12";
-            label12.Size = new Size(14, 15);
+            label12.Size = new Size(19, 21);
             label12.TabIndex = 15;
             label12.Text = "₱";
             // 
@@ -217,18 +220,20 @@
             // lblTotal
             // 
             lblTotal.AutoSize = true;
-            lblTotal.Location = new Point(624, 342);
+            lblTotal.Font = new Font("Segoe UI", 12F);
+            lblTotal.Location = new Point(624, 348);
             lblTotal.Name = "lblTotal";
-            lblTotal.Size = new Size(28, 15);
+            lblTotal.Size = new Size(40, 21);
             lblTotal.TabIndex = 17;
             lblTotal.Text = "0.00";
             // 
             // label15
             // 
             label15.AutoSize = true;
-            label15.Location = new Point(603, 344);
+            label15.Font = new Font("Segoe UI", 12F);
+            label15.Location = new Point(603, 348);
             label15.Name = "label15";
-            label15.Size = new Size(14, 15);
+            label15.Size = new Size(19, 21);
             label15.TabIndex = 18;
             label15.Text = "₱";
             // 
@@ -295,7 +300,7 @@
             Controls.Add(label8);
             Controls.Add(dgvOrderSummary);
             Controls.Add(label7);
-            Controls.Add(lblAddressCheckout);
+            Controls.Add(txtDeliveryAddress);
             Controls.Add(lblContactNumberCheckout);
             Controls.Add(lblCustomerNameCheckout);
             Controls.Add(label6);
@@ -324,7 +329,7 @@
         private Label label6;
         private Label lblCustomerNameCheckout;
         private Label lblContactNumberCheckout;
-        private Label lblAddressCheckout;
+        private TextBox txtDeliveryAddress;
         private Label label7;
         private DataGridView dgvOrderSummary;
         private Label label8;
