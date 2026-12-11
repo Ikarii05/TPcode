@@ -26,6 +26,7 @@ namespace ChickenEggSystem.UI
         public ProductGroupProductsForm(int groupID, string groupName, int userID)
         {
             InitializeComponent();
+            AppIcon.Apply(this);
 
             currentUserID = userID;
             productGroupID = groupID;

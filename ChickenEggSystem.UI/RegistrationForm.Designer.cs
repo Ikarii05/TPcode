@@ -235,6 +235,8 @@
             txtPhoneNum.Margin = new Padding(3, 2, 3, 2);
             txtPhoneNum.Name = "txtPhoneNum";
             txtPhoneNum.Size = new Size(241, 23);
+            txtPhoneNum.MaxLength = 11;
+            txtPhoneNum.KeyPress += NumericTextBox_KeyPress;
             txtPhoneNum.TabIndex = 18;
             // 
             // txtEmail
@@ -299,6 +301,8 @@
             txtPostalCode.Margin = new Padding(3, 2, 3, 2);
             txtPostalCode.Name = "txtPostalCode";
             txtPostalCode.Size = new Size(241, 23);
+            txtPostalCode.MaxLength = 4;
+            txtPostalCode.KeyPress += NumericTextBox_KeyPress;
             txtPostalCode.TabIndex = 25;
             // 
             // btnRegister

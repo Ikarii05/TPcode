@@ -18,13 +18,14 @@ namespace ChickenEggSystem.UI
         {
             this.userID = userID;
             InitializeForm();
+            AppIcon.Apply(this);
             LoadOrderHistory();
         }
 
         private void InitializeForm()
         {
             Text = "My Order History";
-            StartPosition = FormStartPosition.CenterParent;
+            StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(900, 450);
             Size = new Size(1100, 600);
 

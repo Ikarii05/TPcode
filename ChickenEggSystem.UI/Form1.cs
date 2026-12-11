@@ -13,11 +13,13 @@ namespace ChickenEggSystem.UI
         public Form1()
         {
             InitializeComponent();
+            AppIcon.Apply(this);
         }
 
         public Form1(int userID, string fullName, string role)
         {
             InitializeComponent();
+            AppIcon.Apply(this);
 
             LoggedInUserID = userID;
             LoggedInFullName = fullName;

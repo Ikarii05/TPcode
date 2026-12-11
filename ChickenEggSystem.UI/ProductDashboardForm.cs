@@ -15,6 +15,7 @@ namespace ChickenEggSystem.UI
         public ProductDashboardForm(int userID = 0)
         {
             InitializeComponent();
+            AppIcon.Apply(this);
             this.userID = userID;
         }
 
@@ -89,6 +90,11 @@ namespace ChickenEggSystem.UI
                     using NewAddress newAddressForm = new NewAddress(userID);
                     newAddressForm.ShowDialog(this);
                     reopenUserProfile = newAddressForm.ReturnToUserProfileRequested;
+                }
+                else if (userProfileForm.OpenOrderHistoryRequested)
+                {
+                    using OrderHistory orderHistoryForm = new OrderHistory(userID);
+                    orderHistoryForm.ShowDialog(this);
                 }
             }
             while (reopenUserProfile);

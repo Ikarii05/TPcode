@@ -18,6 +18,7 @@ namespace ChickenEggSystem.UI
         public Cart(int userID)
         {
             InitializeComponent();
+            AppIcon.Apply(this);
             this.userID = userID;
             dgvCart.ReadOnly = true;
             dgvCart.AllowUserToAddRows = false;

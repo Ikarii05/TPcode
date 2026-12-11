@@ -219,9 +219,11 @@
             // 
             textBox4.Location = new Point(444, 218);
             textBox4.Margin = new Padding(3, 2, 3, 2);
+            textBox4.MaxLength = 11;
             textBox4.Name = "textBox4";
             textBox4.Size = new Size(247, 23);
             textBox4.TabIndex = 25;
+            textBox4.KeyPress += NumericProfileTextBox_KeyPress;
             // 
             // textBox5
             // 
@@ -260,9 +262,11 @@
             // 
             txtPostalCode.Location = new Point(444, 361);
             txtPostalCode.Margin = new Padding(3, 2, 3, 2);
+            txtPostalCode.MaxLength = 4;
             txtPostalCode.Name = "txtPostalCode";
             txtPostalCode.Size = new Size(253, 23);
             txtPostalCode.TabIndex = 30;
+            txtPostalCode.KeyPress += NumericProfileTextBox_KeyPress;
             // 
             // label10
             // 
@@ -387,7 +391,7 @@
             btnNewAddress.Name = "btnNewAddress";
             btnNewAddress.Size = new Size(149, 25);
             btnNewAddress.TabIndex = 44;
-            btnNewAddress.Text = "Add New Address";
+            btnNewAddress.Text = "Change address";
             btnNewAddress.UseVisualStyleBackColor = true;
             btnNewAddress.Click += btnNewAddress_Click;
             // 

@@ -14,6 +14,7 @@ namespace ChickenEggSystem.UI
         public LoginForm()
         {
             InitializeComponent();
+            AppIcon.Apply(this);
         }
 
         private void chkShowPassword_CheckedChanged(object sender, EventArgs e)

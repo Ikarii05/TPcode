@@ -13,6 +13,7 @@ namespace ChickenEggSystem.UI
     {
         private readonly int userID;
         private readonly UserService userService = new UserService();
+        private string contactNumber = string.Empty;
 
         public bool ReturnToUserProfileRequested { get; private set; }
 
@@ -755,6 +756,7 @@ namespace ChickenEggSystem.UI
         public NewAddress(int userID)
         {
             InitializeComponent();
+            AppIcon.Apply(this);
             this.userID = userID;
 
             // Build each region's full municipality list from its provinces
@@ -772,15 +774,6 @@ namespace ChickenEggSystem.UI
             cmbRegion.Items.Clear();
             cmbRegion.Items.AddRange(provinces.Keys.ToArray());
 
-            label18.Visible = false;
-            label16.Visible = false;
-            txtUserName.Visible = false;
-            label17.Visible = false;
-            txtPassword.Visible = false;
-            label19.Visible = false;
-            txtConfirmPassword.Visible = false;
-            ckbPassword.Visible = false;
-
             DataTable profile = userService.GetCustomerProfile(userID);
             if (profile.Rows.Count == 0 || profile.Rows[0]["CustomerID"] == DBNull.Value)
             {
@@ -794,17 +787,9 @@ namespace ChickenEggSystem.UI
                 return;
             }
 
-            DataRow row = profile.Rows[0];
-            txtFirstname.Text = Convert.ToString(row["FirstName"]);
-            txtMiddlename.Text = Convert.ToString(row["MiddleName"]);
-            txtLastname.Text = Convert.ToString(row["LastName"]);
-            txtPhoneNum.Text = Convert.ToString(row["ContactNumber"]);
-            txtEmail.Text = Convert.ToString(row["Email"]);
-            txtFirstname.ReadOnly = true;
-            txtMiddlename.ReadOnly = true;
-            txtLastname.ReadOnly = true;
-            txtPhoneNum.ReadOnly = true;
-            txtEmail.ReadOnly = true;
+            contactNumber = profile.Rows[0]["ContactNumber"] == DBNull.Value
+                ? string.Empty
+                : Convert.ToString(profile.Rows[0]["ContactNumber"]) ?? string.Empty;
         }
 
         private void cmbRegion_SelectedIndexChanged(object sender, EventArgs e)
@@ -841,9 +826,24 @@ namespace ChickenEggSystem.UI
             }
         }
 
+        private void txtPostalCode_KeyPress(object? sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if (e.KeyChar != '\b' && sender is TextBox textBox &&
+                textBox.TextLength >= 4 && textBox.SelectionLength == 0)
+            {
+                e.Handled = true;
+            }
+        }
+
         private void btnSaveAddress_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtPhoneNum.Text) ||
+            if (string.IsNullOrWhiteSpace(contactNumber) ||
                 cmbRegion.SelectedIndex == -1 ||
                 cmbProvince.SelectedIndex == -1 ||
                 cmbMunicipality.SelectedIndex == -1 ||
@@ -860,9 +860,20 @@ namespace ChickenEggSystem.UI
                 return;
             }
 
+            if (txtPostalCode.Text.Length != 4 || !txtPostalCode.Text.All(char.IsDigit))
+            {
+                MessageBox.Show(
+                    "Invalid postal code. Enter exactly 4 digits.",
+                    "Invalid Postal Code",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                txtPostalCode.Focus();
+                return;
+            }
+
             string result = userService.SaveCustomerAddress(
                 userID,
-                txtPhoneNum.Text,
+                contactNumber,
                 cmbRegion.Text,
                 cmbProvince.Text,
                 cmbMunicipality.Text,
@@ -878,76 +889,9 @@ namespace ChickenEggSystem.UI
             }
 
             MessageBox.Show(result, "Address Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ReturnToUserProfileRequested = true;
             DialogResult = DialogResult.OK;
             Close();
-        }
-
-        // The file is created next to the program (bin\Debug while testing)
-        private string RegistrationFile
-        {
-            get { return Path.Combine(Application.StartupPath, "registrations.csv"); }
-        }
-
-        private static string Csv(string value)
-        {
-            value = (value ?? "").Trim();
-            return "\"" + value.Replace("\"", "\"\"") + "\"";
-        }
-
-        private void SaveRegistration()
-        {
-            bool isNewFile = !File.Exists(RegistrationFile);
-            var sb = new StringBuilder();
-
-            if (isNewFile)
-            {
-                sb.AppendLine(
-                    "DateRegistered,Username,Lastname,Firstname,Middlename,Phone,Email," +
-                    "Region,Province,Municipality,Barangay,Street,PostalCode");
-            }
-
-            sb.AppendLine(string.Join(",", new[]
-            {
-                Csv(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")),
-                Csv(txtUserName.Text),
-                Csv(txtLastname.Text),
-                Csv(txtFirstname.Text),
-                Csv(txtMiddlename.Text),
-                Csv(txtPhoneNum.Text),
-                Csv(txtEmail.Text),
-                Csv(cmbRegion.Text),
-                Csv(cmbProvince.Text),
-                Csv(cmbMunicipality.Text),
-                Csv(txtBarangay.Text),
-                Csv(txtStreetName.Text),
-                Csv(txtPostalCode.Text)
-            }));
-
-            File.AppendAllText(RegistrationFile, sb.ToString(), new UTF8Encoding(true));
-        }
-
-        private void ClearForm()
-        {
-            txtUserName.Clear();
-            txtPassword.Clear();
-            txtConfirmPassword.Clear();
-            ckbPassword.Checked = false;
-            txtLastname.Clear();
-            txtFirstname.Clear();
-            txtMiddlename.Clear();
-            txtPhoneNum.Clear();
-            txtEmail.Clear();
-            txtStreetName.Clear();
-            txtBarangay.Clear();
-            txtPostalCode.Clear();
-
-            cmbRegion.SelectedIndex = -1;
-            cmbProvince.Items.Clear();
-            cmbMunicipality.Items.Clear();
-            cmbProvince.SelectedIndex = -1;
-            cmbMunicipality.SelectedIndex = -1;
-
-            txtLastname.Focus();
         }
 
         private void btnBack_Click(object sender, EventArgs e)
@@ -957,8 +901,5 @@ namespace ChickenEggSystem.UI
             Close();
         }
 
-        private void RegistrationForm_Load(object sender, EventArgs e)
-        {
-        }
     }
 }

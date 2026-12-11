@@ -22,6 +22,7 @@ namespace ChickenEggSystem.UI
         public CheckoutForm(int userID, long? productID = null, int productQuantity = 1)
         {
             InitializeComponent();
+            AppIcon.Apply(this);
 
             this.userID = userID;
             this.productID = productID;

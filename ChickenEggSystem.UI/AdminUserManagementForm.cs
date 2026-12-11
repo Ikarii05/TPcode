@@ -15,6 +15,7 @@ namespace ChickenEggSystem.UI
         public AdminUserManagementForm(int userID, string role)
         {
             InitializeComponent();
+            AppIcon.Apply(this);
 
             loggedInUserID = userID;
             loggedInRole = role;

@@ -751,6 +751,7 @@ namespace ChickenEggSystem.UI
         public RegistrationForm()
         {
             InitializeComponent();
+            AppIcon.Apply(this);
 
             // Build each region's full municipality list from its provinces
             foreach (var region in provinces)
@@ -808,6 +809,22 @@ namespace ChickenEggSystem.UI
             txtConfirmPassword.PasswordChar = ckbPassword.Checked ? '\0' : '*';
         }
 
+        private void NumericTextBox_KeyPress(object? sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if (e.KeyChar == '\b' || sender is not TextBox textBox)
+                return;
+
+            int maxLength = textBox == txtPhoneNum ? 11 : 4;
+            if (textBox.TextLength >= maxLength && textBox.SelectionLength == 0)
+                e.Handled = true;
+        }
+
         private void btnRegister_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtUserName.Text) ||
@@ -831,6 +848,40 @@ namespace ChickenEggSystem.UI
             if (txtPassword.Text != txtConfirmPassword.Text)
             {
                 MessageBox.Show("Password and confirm password do not match.");
+                return;
+            }
+
+            if (txtPhoneNum.Text.Length < 10 || txtPhoneNum.Text.Length > 11 ||
+                !txtPhoneNum.Text.All(char.IsDigit))
+            {
+                MessageBox.Show(
+                    "Phone number must contain 10 or 11 digits.",
+                    "Invalid Phone Number",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                txtPhoneNum.Focus();
+                return;
+            }
+
+            if (!txtEmail.Text.Trim().EndsWith("@gmail.com", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(
+                    "Email address must end with @gmail.com.",
+                    "Invalid Email Address",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                txtEmail.Focus();
+                return;
+            }
+
+            if (txtPostalCode.Text.Length > 4 || !txtPostalCode.Text.All(char.IsDigit))
+            {
+                MessageBox.Show(
+                    "Postal code must contain numbers only and be no more than 4 digits.",
+                    "Invalid Postal Code",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                txtPostalCode.Focus();
                 return;
             }
 
@@ -885,7 +936,7 @@ namespace ChickenEggSystem.UI
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning
                 );
-                ClearForm();
+                Close();
                 return;
             }
 
@@ -908,7 +959,7 @@ namespace ChickenEggSystem.UI
                 MessageBoxIcon.Information
             );
 
-            ClearForm();
+            Close();
         }
 
         // The file is created next to the program (bin\Debug while testing)

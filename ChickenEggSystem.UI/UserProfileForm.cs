@@ -16,10 +16,12 @@ namespace ChickenEggSystem.UI
         private bool isEditing = false;
 
         public bool OpenNewAddressRequested { get; private set; }
+        public bool OpenOrderHistoryRequested { get; private set; }
 
         public UserProfileForm(int userID)
         {
             InitializeComponent();
+            AppIcon.Apply(this);
             this.userID = userID;
             SetFieldsEditable(false);
         }
@@ -34,6 +36,50 @@ namespace ChickenEggSystem.UI
 
         }
 
+        private void NumericProfileTextBox_KeyPress(object? sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if (e.KeyChar == '\b' || sender is not TextBox textBox)
+                return;
+
+            int maxLength = textBox == textBox4 ? 11 : 4;
+            if (textBox.TextLength >= maxLength && textBox.SelectionLength == 0)
+                e.Handled = true;
+        }
+
+        private bool ValidateProfileContactDetails()
+        {
+            if (textBox4.Text.Length < 10 || textBox4.Text.Length > 11 ||
+                !textBox4.Text.All(char.IsDigit))
+            {
+                MessageBox.Show(
+                    "Phone number must contain 10 or 11 digits.",
+                    "Invalid Phone Number",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                textBox4.Focus();
+                return false;
+            }
+
+            if (!textBox7.Text.Trim().EndsWith("@gmail.com", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(
+                    "Email address must end with @gmail.com.",
+                    "Invalid Email Address",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                textBox7.Focus();
+                return false;
+            }
+
+            return true;
+        }
+
         private void btnEdit_Click(object sender, EventArgs e)
         {
             if (!isEditing)
@@ -44,21 +90,19 @@ namespace ChickenEggSystem.UI
                 return;
             }
 
+            if (!ValidateProfileContactDetails())
+                return;
+
             try
             {
-                userService.SaveCustomerProfile(
+                userService.SaveCustomerPersonalInfo(
                     userID,
                     textBox2.Text,
                     textBox8.Text,
                     textBox1.Text,
                     textBox4.Text,
                     textBox7.Text,
-                    textBox5.Text,
-                    textBox6.Text,
-                    textBox9.Text,
-                    textBox10.Text,
-                    textBox11.Text,
-                    txtPostalCode.Text);
+                    textBox3.Text);
 
                 LoadProfile();
                 btnEdit.Text = "Edit Profile";
@@ -84,16 +128,16 @@ namespace ChickenEggSystem.UI
             textBox1.ReadOnly = !editable; // Last Name
             textBox2.ReadOnly = !editable; // First Name
             textBox4.ReadOnly = !editable; // Contact Number
-            textBox5.ReadOnly = !editable; // Address
-            textBox6.ReadOnly = !editable; // Region
+            textBox5.ReadOnly = true; // Address is managed separately
+            textBox6.ReadOnly = true; // Region is managed separately
             textBox7.ReadOnly = !editable; // Email
             textBox8.ReadOnly = !editable; // Middle Name
-            textBox9.ReadOnly = !editable; // Province
-            textBox10.ReadOnly = !editable; // Municipality
-            textBox11.ReadOnly = !editable; // Barangay
-            txtPostalCode.ReadOnly = !editable; // Postal Code
+            textBox9.ReadOnly = true; // Province is managed separately
+            textBox10.ReadOnly = true; // Municipality is managed separately
+            textBox11.ReadOnly = true; // Barangay is managed separately
+            txtPostalCode.ReadOnly = true; // Postal code is managed separately
 
-            textBox3.ReadOnly = true; // Username stays locked
+            textBox3.ReadOnly = !editable; // Username
         }
 
         private void UserProfileForm_Load_1(object sender, EventArgs e)
@@ -220,8 +264,8 @@ namespace ChickenEggSystem.UI
 
         private void btnOrderHistory_Click(object sender, EventArgs e)
         {
-            using UserOrderHistoryForm orderHistoryForm = new UserOrderHistoryForm(userID);
-            orderHistoryForm.ShowDialog(this);
+            OpenOrderHistoryRequested = true;
+            Close();
         }
 
         private void btnBackUserProfile_Click(object sender, EventArgs e)

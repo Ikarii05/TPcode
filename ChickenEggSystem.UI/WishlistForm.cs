@@ -18,6 +18,7 @@ namespace ChickenEggSystem.UI
         public WishlistForm(int userId)
         {
             InitializeComponent();
+            AppIcon.Apply(this);
             currentUserId = userId;
         }
 

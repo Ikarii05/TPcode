@@ -76,6 +76,7 @@
             Controls.Add(lblTitle);
             Controls.Add(dgvOrder);
             Name = "AdminViewOrder";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "Administrator - View Order";
             ((System.ComponentModel.ISupportInitialize)dgvOrder).EndInit();
             ResumeLayout(false);

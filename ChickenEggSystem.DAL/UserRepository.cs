@@ -335,6 +335,85 @@ namespace ChickenEggSystem.DAL
             return profile;
         }
 
+        public void SaveCustomerPersonalInfo(
+            int userID,
+            string firstName,
+            string middleName,
+            string lastName,
+            string contactNumber,
+            string email,
+            string username)
+        {
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+
+            using SqlTransaction transaction = connection.BeginTransaction();
+            using (SqlCommand usernameCommand = new SqlCommand(
+                @"IF EXISTS (
+                      SELECT 1 FROM dbo.Users
+                      WHERE Username = @Username AND UserID <> @UserID
+                  ) SELECT CAST(1 AS BIT);
+                  ELSE SELECT CAST(0 AS BIT);",
+                connection,
+                transaction))
+            {
+                usernameCommand.Parameters.AddWithValue("@Username", username);
+                usernameCommand.Parameters.AddWithValue("@UserID", userID);
+                if (Convert.ToBoolean(usernameCommand.ExecuteScalar()))
+                    throw new InvalidOperationException("That username is already in use.");
+            }
+
+            int customerID;
+            using (SqlCommand customerCommand = new SqlCommand(
+                "SELECT CustomerID FROM dbo.Customers WHERE UserID = @UserID;",
+                connection,
+                transaction))
+            {
+                customerCommand.Parameters.AddWithValue("@UserID", userID);
+                object? customerResult = customerCommand.ExecuteScalar();
+                if (customerResult == null || customerResult == DBNull.Value)
+                    throw new InvalidOperationException("No customer profile is linked to this account.");
+
+                customerID = Convert.ToInt32(customerResult);
+            }
+
+            string fullName = string.Join(" ", new[]
+                { firstName, middleName, lastName }
+                .Where(part => !string.IsNullOrWhiteSpace(part)));
+
+            using SqlCommand updateCommand = new SqlCommand(
+                @"UPDATE dbo.Customers
+                  SET FirstName = @FirstName,
+                      MiddleName = @MiddleName,
+                      LastName = @LastName,
+                      FullName = @FullName,
+                      ContactNumber = @ContactNumber,
+                      Email = @Email
+                  WHERE CustomerID = @CustomerID;
+
+                  UPDATE dbo.Users
+                  SET Username = @Username,
+                      FullName = @FullName,
+                      PhoneNumber = @ContactNumber,
+                      Email = @Email
+                  WHERE UserID = @UserID;",
+                connection,
+                transaction);
+            updateCommand.Parameters.AddWithValue("@FirstName", firstName);
+            updateCommand.Parameters.AddWithValue(
+                "@MiddleName",
+                string.IsNullOrWhiteSpace(middleName) ? DBNull.Value : middleName);
+            updateCommand.Parameters.AddWithValue("@LastName", lastName);
+            updateCommand.Parameters.AddWithValue("@FullName", fullName);
+            updateCommand.Parameters.AddWithValue("@ContactNumber", contactNumber);
+            updateCommand.Parameters.AddWithValue("@Email", email);
+            updateCommand.Parameters.AddWithValue("@Username", username);
+            updateCommand.Parameters.AddWithValue("@CustomerID", customerID);
+            updateCommand.Parameters.AddWithValue("@UserID", userID);
+            updateCommand.ExecuteNonQuery();
+            transaction.Commit();
+        }
+
         public void SaveCustomerProfile(
             int userID,
             string firstName,

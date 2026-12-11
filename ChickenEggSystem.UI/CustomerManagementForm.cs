@@ -13,6 +13,7 @@ namespace ChickenEggSystem.UI
         public CustomerManagementForm()
         {
             InitializeComponent();
+            AppIcon.Apply(this);
         }
 
         

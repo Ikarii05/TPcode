@@ -109,6 +109,32 @@ namespace ChickenEggSystem.BLL
             return userRepository.GetCustomerProfile(userID);
         }
 
+        public void SaveCustomerPersonalInfo(
+            int userID,
+            string firstName,
+            string middleName,
+            string lastName,
+            string contactNumber,
+            string email,
+            string username)
+        {
+            if (userID <= 0)
+                throw new ArgumentException("Invalid User ID.");
+
+            string[] requiredFields = { firstName, lastName, contactNumber, email, username };
+            if (requiredFields.Any(string.IsNullOrWhiteSpace))
+                throw new ArgumentException("Please complete all required personal information fields.");
+
+            userRepository.SaveCustomerPersonalInfo(
+                userID,
+                firstName.Trim(),
+                middleName?.Trim() ?? string.Empty,
+                lastName.Trim(),
+                contactNumber.Trim(),
+                email.Trim(),
+                username.Trim());
+        }
+
         public void SaveCustomerProfile(
             int userID,
             string firstName,

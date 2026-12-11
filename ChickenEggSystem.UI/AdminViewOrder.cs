@@ -13,6 +13,7 @@ namespace ChickenEggSystem.UI
         public AdminViewOrder()
         {
             InitializeComponent();
+            AppIcon.Apply(this);
         }
 
         private void btnClose_Click(object sender, EventArgs e)

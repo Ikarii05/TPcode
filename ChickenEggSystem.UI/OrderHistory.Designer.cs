@@ -89,6 +89,7 @@
             Controls.Add(label1);
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "OrderHistory";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "OrderHistory";
             ((System.ComponentModel.ISupportInitialize)dgvOrderHistory).EndInit();
             ResumeLayout(false);
