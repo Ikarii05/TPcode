@@ -30,6 +30,7 @@
         {
             dgvCart = new DataGridView();
             btnBack = new Button();
+            btnRemove = new Button();
             button2 = new Button();
             label1 = new Label();
             label2 = new Label();
@@ -57,14 +58,25 @@
             btnBack.UseVisualStyleBackColor = true;
             btnBack.Click += button1_Click;
             // 
+            // btnRemove
+            // 
+            btnRemove.Location = new Point(301, 547);
+            btnRemove.Name = "btnRemove";
+            btnRemove.Size = new Size(172, 54);
+            btnRemove.TabIndex = 2;
+            btnRemove.Text = "Remove Selected";
+            btnRemove.UseVisualStyleBackColor = true;
+            btnRemove.Click += btnRemove_Click;
+            // 
             // button2
             // 
             button2.Location = new Point(538, 547);
             button2.Name = "button2";
             button2.Size = new Size(172, 54);
-            button2.TabIndex = 2;
+            button2.TabIndex = 3;
             button2.Text = "Checkout";
             button2.UseVisualStyleBackColor = true;
+            button2.Click += button2_Click;
             // 
             // label1
             // 
@@ -116,9 +128,11 @@
             Controls.Add(label2);
             Controls.Add(label1);
             Controls.Add(button2);
+            Controls.Add(btnRemove);
             Controls.Add(btnBack);
             Controls.Add(dgvCart);
             Name = "Cart";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "Form2";
             ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();
             ResumeLayout(false);
@@ -129,6 +143,7 @@
 
         private DataGridView dgvCart;
         private Button btnBack;
+        private Button btnRemove;
         private Button button2;
         private Label label1;
         private Label label2;

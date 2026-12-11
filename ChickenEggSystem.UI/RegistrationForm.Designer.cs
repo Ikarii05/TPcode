@@ -437,6 +437,7 @@
             Controls.Add(label1);
             Margin = new Padding(3, 2, 3, 2);
             Name = "RegistrationForm";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "Registraion";
             Load += RegistrationForm_Load;
             ResumeLayout(false);

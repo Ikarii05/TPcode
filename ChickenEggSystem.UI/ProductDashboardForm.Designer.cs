@@ -201,6 +201,7 @@
             Name = "ProductDashboardForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Product Dashboard";
+            Load += ProductDashboardForm_Load;
             pnlLiveChicken.ResumeLayout(false);
             pnlLiveChicken.PerformLayout();
             pnlDressedChicken.ResumeLayout(false);

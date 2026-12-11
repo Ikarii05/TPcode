@@ -5,19 +5,29 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using Microsoft.Data.SqlClient;
 using ChickenEggSystem.BLL;
+using ChickenEggSystem.DAL;
 namespace ChickenEggSystem.UI
 {
     public partial class ProductGroupProductsForm : Form
     {
+        private readonly int currentUserID;
         private int productGroupID;
+        private long selectedProductID;
+        private string selectedProductName;
+        private decimal selectedProductPrice;
         private readonly ProductService productService =
     new ProductService();
-        public ProductGroupProductsForm(int groupID, string groupName)
+        private readonly WishlistRepository wishlistRepository =
+            new WishlistRepository();
+        private readonly ShoppingCartRepository shoppingCartRepository =
+            new ShoppingCartRepository();
+        public ProductGroupProductsForm(int groupID, string groupName, int userID)
         {
-
             InitializeComponent();
 
+            currentUserID = userID;
             productGroupID = groupID;
             lstCategories.SelectedIndexChanged += lstCategories_SelectedIndexChanged;
 
@@ -80,15 +90,412 @@ namespace ChickenEggSystem.UI
                 dgvProducts.DataSource = productService.GetBreedsByProductCategory(
                     productGroupID,
                     categoryID);
+                btnAddToWishlist.Enabled = true;
                 return;
             }
 
             dgvProducts.DataSource = products;
+            btnAddToWishlist.Enabled = true;
         }
+        private bool GetSelectedProduct()
+        {
+            if (dgvProducts.CurrentRow == null)
+            {
+                MessageBox.Show(
+                    "Please select a product first.",
+                    "Product Selection",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+
+                return false;
+            }
+
+            DataGridViewRow row = dgvProducts.CurrentRow;
+
+            if (!dgvProducts.Columns.Contains("ProductID") ||
+                !dgvProducts.Columns.Contains("ProductName") ||
+                !dgvProducts.Columns.Contains("SellingPrice"))
+            {
+                MessageBox.Show(
+                    "This selection shows breed information and cannot be added to the wishlist.",
+                    "Not a Purchasable Product",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+                return false;
+            }
+
+            if (row.Cells["ProductID"].Value == null ||
+                row.Cells["ProductID"].Value == DBNull.Value)
+            {
+                MessageBox.Show("Invalid product selection.");
+                return false;
+            }
+
+            selectedProductID = Convert.ToInt64(
+                row.Cells["ProductID"].Value
+            );
+
+            selectedProductName = Convert.ToString(
+                row.Cells["ProductName"].Value
+            ) ?? "";
+
+            selectedProductPrice = Convert.ToDecimal(
+                row.Cells["SellingPrice"].Value
+            );
+
+            return true;
+        }
+
         private void btnBack_Click(object sender, EventArgs e)
         {
             this.Close();
-            
+
+        }
+
+        private void ProductGroupProductsForm_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnAddToCart_Click(object sender, EventArgs e)
+        {
+            if (!GetSelectedProduct())
+                return;
+
+            if (currentUserID <= 0)
+            {
+                MessageBox.Show(
+                    "Unable to add this product because the signed-in user could not be identified.",
+                    "Cart Unavailable",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                int availableStock = shoppingCartRepository.GetAvailableStock(selectedProductID);
+                int? quantity = PromptForQuantity(availableStock);
+                if (!quantity.HasValue)
+                    return;
+
+                shoppingCartRepository.AddProduct(currentUserID, selectedProductID, quantity.Value);
+                MessageBox.Show(
+                    quantity.Value + " item(s) added to your cart.",
+                    "Cart",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not add the product to your cart: " + ex.Message,
+                    "Cart Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnBuyNow_Click(object sender, EventArgs e)
+        {
+            if (!GetSelectedProduct())
+                return;
+
+            if (currentUserID <= 0)
+            {
+                MessageBox.Show(
+                    "Unable to continue because the signed-in user could not be identified.",
+                    "Checkout Unavailable",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                int availableStock = shoppingCartRepository.GetAvailableStock(selectedProductID);
+                int? quantity = PromptForQuantity(availableStock);
+                if (!quantity.HasValue)
+                    return;
+
+                using CheckoutForm checkoutForm = new CheckoutForm(
+                    currentUserID,
+                    selectedProductID,
+                    quantity.Value);
+                checkoutForm.ShowDialog(this);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not check product availability: " + ex.Message,
+                    "Checkout Unavailable",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private int? PromptForQuantity(int availableStock)
+        {
+            if (availableStock < 1)
+            {
+                MessageBox.Show(
+                    "This product is currently out of stock or unavailable.",
+                    "Product Unavailable",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return null;
+            }
+
+            using Form quantityForm = new Form
+            {
+                Text = "Select Quantity",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                ShowInTaskbar = false,
+                ClientSize = new Size(310, 145)
+            };
+
+            Label prompt = new Label
+            {
+                Text = "How many would you like? (Available: " + availableStock + ")",
+                AutoSize = true,
+                Location = new Point(15, 15)
+            };
+            NumericUpDown quantityInput = new NumericUpDown
+            {
+                Minimum = 1,
+                Maximum = availableStock,
+                Value = 1,
+                Location = new Point(18, 48),
+                Width = 270
+            };
+            Button confirmButton = new Button
+            {
+                Text = "Continue",
+                DialogResult = DialogResult.OK,
+                Location = new Point(105, 95),
+                Width = 85
+            };
+            Button cancelButton = new Button
+            {
+                Text = "Cancel",
+                DialogResult = DialogResult.Cancel,
+                Location = new Point(200, 95),
+                Width = 85
+            };
+
+            quantityForm.Controls.Add(prompt);
+            quantityForm.Controls.Add(quantityInput);
+            quantityForm.Controls.Add(confirmButton);
+            quantityForm.Controls.Add(cancelButton);
+            quantityForm.AcceptButton = confirmButton;
+            quantityForm.CancelButton = cancelButton;
+
+            return quantityForm.ShowDialog(this) == DialogResult.OK
+                ? decimal.ToInt32(quantityInput.Value)
+                : null;
+        }
+
+        private void AddSelectedBreedToWishlist()
+        {
+            if (dgvProducts.CurrentRow == null ||
+                !dgvProducts.Columns.Contains("BreedID") ||
+                dgvProducts.CurrentRow.Cells["BreedID"].Value == null ||
+                dgvProducts.CurrentRow.Cells["BreedID"].Value == DBNull.Value)
+            {
+                MessageBox.Show(
+                    "Please select a valid chicken breed first.",
+                    "Breed Selection",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
+            }
+
+            if (currentUserID <= 0)
+            {
+                MessageBox.Show(
+                    "Unable to add this breed because the signed-in user could not be identified.",
+                    "Wishlist Unavailable",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
+            }
+
+            if (!TryGetSelectedCategoryID(out int categoryID))
+            {
+                MessageBox.Show(
+                    "Unable to determine the selected chicken category.",
+                    "Wishlist Unavailable",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
+            }
+
+            try
+            {
+                int breedID = Convert.ToInt32(
+                    dgvProducts.CurrentRow.Cells["BreedID"].Value
+                );
+                BreedWishlistAddResult result = wishlistRepository.AddBreed(
+                    currentUserID,
+                    breedID,
+                    categoryID);
+
+                if (result == BreedWishlistAddResult.CustomerProfileMissing)
+                {
+                    MessageBox.Show(
+                        "No customer profile is linked to this account. Please contact an administrator.",
+                        "Customer Profile Required",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+                    return;
+                }
+
+                MessageBox.Show(
+                    result == BreedWishlistAddResult.Added
+                        ? "Chicken breed added to your wishlist."
+                        : "This chicken breed is already in your wishlist.",
+                    "Wishlist",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not add the chicken breed to your wishlist: " + ex.Message,
+                    "Wishlist Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+        }
+
+        private void btnAddToWishlist_Click(object sender, EventArgs e)
+        {
+            if (productGroupID == 2 &&
+                dgvProducts.Columns.Contains("BreedID") &&
+                !dgvProducts.Columns.Contains("ProductID"))
+            {
+                AddSelectedBreedToWishlist();
+                return;
+            }
+
+            if (!GetSelectedProduct())
+                return;
+
+            if (currentUserID <= 0)
+            {
+                MessageBox.Show(
+                    "Unable to add this product because the signed-in user could not be identified.",
+                    "Wishlist Unavailable",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
+            }
+
+            try
+            {
+                using SqlConnection connection = DatabaseConnection.GetConnection();
+                connection.Open();
+
+                using SqlTransaction transaction = connection.BeginTransaction();
+
+                int customerID;
+                using (SqlCommand customerCommand = new SqlCommand(
+                    "SELECT CustomerID FROM dbo.Customers WHERE UserID = @UserID;",
+                    connection,
+                    transaction))
+                {
+                    customerCommand.Parameters.AddWithValue("@UserID", currentUserID);
+                    object? customerResult = customerCommand.ExecuteScalar();
+                    if (customerResult == null || customerResult == DBNull.Value)
+                    {
+                        transaction.Rollback();
+                        MessageBox.Show(
+                            "No customer profile is linked to this account. Please contact an administrator.",
+                            "Customer Profile Required",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning
+                        );
+                        return;
+                    }
+
+                    customerID = Convert.ToInt32(customerResult);
+                }
+
+                long wishlistID;
+                using (SqlCommand wishlistCommand = new SqlCommand(
+                    "SELECT WishlistID FROM dbo.Wishlists WITH (UPDLOCK, HOLDLOCK) WHERE CustomerID = @CustomerID;",
+                    connection,
+                    transaction))
+                {
+                    wishlistCommand.Parameters.AddWithValue("@CustomerID", customerID);
+                    object? wishlistResult = wishlistCommand.ExecuteScalar();
+                    if (wishlistResult == null || wishlistResult == DBNull.Value)
+                    {
+                        wishlistCommand.CommandText = @"
+                            INSERT INTO dbo.Wishlists (CustomerID)
+                            VALUES (@CustomerID);
+                            SELECT CAST(SCOPE_IDENTITY() AS BIGINT);";
+                        wishlistID = Convert.ToInt64(wishlistCommand.ExecuteScalar());
+                    }
+                    else
+                    {
+                        wishlistID = Convert.ToInt64(wishlistResult);
+                    }
+                }
+
+                using (SqlCommand itemCommand = new SqlCommand(
+                    @"IF EXISTS (
+                          SELECT 1 FROM dbo.WishlistItems WITH (UPDLOCK, HOLDLOCK)
+                          WHERE WishlistID = @WishlistID AND ProductID = @ProductID
+                      )
+                      BEGIN
+                          SELECT CAST(0 AS BIT);
+                      END
+                      ELSE
+                      BEGIN
+                          INSERT INTO dbo.WishlistItems (WishlistID, ProductID)
+                          VALUES (@WishlistID, @ProductID);
+                          SELECT CAST(1 AS BIT);
+                      END;",
+                    connection,
+                    transaction))
+                {
+                    itemCommand.Parameters.AddWithValue("@WishlistID", wishlistID);
+                    itemCommand.Parameters.AddWithValue("@ProductID", selectedProductID);
+                    bool added = Convert.ToBoolean(itemCommand.ExecuteScalar());
+                    transaction.Commit();
+
+                    MessageBox.Show(
+                        added
+                            ? "Product added to your wishlist."
+                            : "This product is already in your wishlist.",
+                        "Wishlist",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information
+                    );
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not add the product to your wishlist: " + ex.Message,
+                    "Wishlist Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
         }
     }
 }

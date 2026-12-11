@@ -356,12 +356,13 @@
             label16.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             label16.Location = new Point(26, 441);
             label16.Name = "label16";
-            label16.Size = new Size(137, 21);
+            label16.Size = new Size(142, 21);
             label16.TabIndex = 41;
-            label16.Text = "Paynent Method";
+            label16.Text = "Payment Method";
             // 
             // cmbPaymentmethod
             // 
+            cmbPaymentmethod.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPaymentmethod.FormattingEnabled = true;
             cmbPaymentmethod.Items.AddRange(new object[] { "Gcash", "Card" });
             cmbPaymentmethod.Location = new Point(26, 478);
@@ -377,6 +378,7 @@
             btnAddPayment.TabIndex = 43;
             btnAddPayment.Text = "Add Payment Method";
             btnAddPayment.UseVisualStyleBackColor = true;
+            btnAddPayment.Click += btnAddPayment_Click;
             // 
             // btnNewAddress
             // 
@@ -441,6 +443,7 @@
             Controls.Add(panel1);
             Margin = new Padding(3, 2, 3, 2);
             Name = "UserProfileForm";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "UserProfileForm";
             Load += UserProfileForm_Load_1;
             panel1.ResumeLayout(false);

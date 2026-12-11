@@ -435,6 +435,7 @@
             Controls.Add(label2);
             Controls.Add(label1);
             Name = "NewAddress";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "NewAddress";
             ResumeLayout(false);
             PerformLayout();

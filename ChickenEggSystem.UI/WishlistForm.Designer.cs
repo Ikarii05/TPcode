@@ -41,9 +41,9 @@
             // 
             label1.AutoSize = true;
             label1.Font = new Font("MS Reference Sans Serif", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.Location = new Point(22, 39);
+            label1.Location = new Point(19, 29);
             label1.Name = "label1";
-            label1.Size = new Size(138, 26);
+            label1.Size = new Size(115, 20);
             label1.TabIndex = 0;
             label1.Text = "My Wishlist";
             // 
@@ -51,26 +51,28 @@
             // 
             label2.AutoSize = true;
             label2.Font = new Font("Segoe UI", 7.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label2.Location = new Point(31, 65);
+            label2.Location = new Point(27, 49);
             label2.Name = "label2";
-            label2.Size = new Size(120, 17);
+            label2.Size = new Size(103, 13);
             label2.TabIndex = 1;
             label2.Text = "My saved products";
             // 
             // dgvWishlist
             // 
             dgvWishlist.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvWishlist.Location = new Point(31, 96);
+            dgvWishlist.Location = new Point(27, 72);
+            dgvWishlist.Margin = new Padding(3, 2, 3, 2);
             dgvWishlist.Name = "dgvWishlist";
             dgvWishlist.RowHeadersWidth = 51;
-            dgvWishlist.Size = new Size(759, 285);
+            dgvWishlist.Size = new Size(664, 214);
             dgvWishlist.TabIndex = 2;
             // 
             // btnBack
             // 
-            btnBack.Location = new Point(819, 185);
+            btnBack.Location = new Point(717, 139);
+            btnBack.Margin = new Padding(3, 2, 3, 2);
             btnBack.Name = "btnBack";
-            btnBack.Size = new Size(175, 45);
+            btnBack.Size = new Size(153, 34);
             btnBack.TabIndex = 3;
             btnBack.Text = "Back";
             btnBack.UseVisualStyleBackColor = true;
@@ -78,9 +80,10 @@
             // 
             // btnAddToCart
             // 
-            btnAddToCart.Location = new Point(819, 96);
+            btnAddToCart.Location = new Point(717, 72);
+            btnAddToCart.Margin = new Padding(3, 2, 3, 2);
             btnAddToCart.Name = "btnAddToCart";
-            btnAddToCart.Size = new Size(175, 45);
+            btnAddToCart.Size = new Size(153, 34);
             btnAddToCart.TabIndex = 4;
             btnAddToCart.Text = "Add to Cart";
             btnAddToCart.UseVisualStyleBackColor = true;
@@ -88,9 +91,10 @@
             // 
             // btnRemoveWishlist
             // 
-            btnRemoveWishlist.Location = new Point(819, 336);
+            btnRemoveWishlist.Location = new Point(717, 252);
+            btnRemoveWishlist.Margin = new Padding(3, 2, 3, 2);
             btnRemoveWishlist.Name = "btnRemoveWishlist";
-            btnRemoveWishlist.Size = new Size(175, 45);
+            btnRemoveWishlist.Size = new Size(153, 34);
             btnRemoveWishlist.TabIndex = 5;
             btnRemoveWishlist.Text = "Remove";
             btnRemoveWishlist.UseVisualStyleBackColor = true;
@@ -98,16 +102,18 @@
             // 
             // WishlistForm
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1037, 419);
+            ClientSize = new Size(907, 314);
             Controls.Add(btnRemoveWishlist);
             Controls.Add(btnAddToCart);
             Controls.Add(btnBack);
             Controls.Add(dgvWishlist);
             Controls.Add(label2);
             Controls.Add(label1);
+            Margin = new Padding(3, 2, 3, 2);
             Name = "WishlistForm";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "WishlistForm";
             Load += WishlistForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvWishlist).EndInit();

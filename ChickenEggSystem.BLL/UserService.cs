@@ -109,6 +109,71 @@ namespace ChickenEggSystem.BLL
             return userRepository.GetCustomerProfile(userID);
         }
 
+        public void SaveCustomerProfile(
+            int userID,
+            string firstName,
+            string middleName,
+            string lastName,
+            string contactNumber,
+            string email,
+            string street,
+            string region,
+            string province,
+            string municipality,
+            string barangay,
+            string postalCode)
+        {
+            if (userID <= 0)
+                throw new ArgumentException("Invalid User ID.");
+
+            string[] requiredFields =
+            {
+                firstName, lastName, contactNumber, email, street,
+                region, province, municipality, barangay, postalCode
+            };
+            if (requiredFields.Any(string.IsNullOrWhiteSpace))
+                throw new ArgumentException("Please complete all required profile and address fields.");
+
+            userRepository.SaveCustomerProfile(
+                userID,
+                firstName.Trim(),
+                middleName?.Trim() ?? string.Empty,
+                lastName.Trim(),
+                contactNumber.Trim(),
+                email.Trim(),
+                street.Trim(),
+                region.Trim(),
+                province.Trim(),
+                municipality.Trim(),
+                barangay.Trim(),
+                postalCode.Trim());
+        }
+
+        public string GetCustomerPaymentMethod(int userID)
+        {
+            if (userID <= 0)
+            {
+                throw new ArgumentException("Invalid User ID.");
+            }
+
+            return userRepository.GetCustomerPaymentMethod(userID);
+        }
+
+        public void SaveCustomerPaymentMethod(int userID, string paymentMethod)
+        {
+            if (userID <= 0)
+            {
+                throw new ArgumentException("Invalid User ID.");
+            }
+
+            if (string.IsNullOrWhiteSpace(paymentMethod))
+            {
+                throw new ArgumentException("Select a payment method.");
+            }
+
+            userRepository.SaveCustomerPaymentMethod(userID, paymentMethod.Trim());
+        }
+
         public DataTable LoginUser(string username, string password)
         {
             if (string.IsNullOrWhiteSpace(username) ||

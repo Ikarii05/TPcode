@@ -160,6 +160,47 @@ namespace ChickenEggSystem.DAL
             return table;
         }
 
+        public int SetDressedChickenAvailableStockToTwenty()
+        {
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+
+            using SqlTransaction transaction = connection.BeginTransaction();
+            const string query = @"
+                DECLARE @AffectedProducts TABLE (ProductID INT NOT NULL);
+
+                UPDATE PI
+                SET QuantityOnHand = ISNULL(PI.QuantityReserved, 0) + 20
+                OUTPUT inserted.ProductID INTO @AffectedProducts(ProductID)
+                FROM dbo.ProductInventory AS PI
+                INNER JOIN dbo.Products AS P
+                    ON PI.ProductID = P.ProductID
+                WHERE P.ProductGroupID = 3
+                  AND P.IsActive = 1
+                  AND P.IsArchived = 0;
+
+                INSERT INTO dbo.ProductInventory
+                    (ProductID, QuantityOnHand, QuantityReserved)
+                OUTPUT inserted.ProductID INTO @AffectedProducts(ProductID)
+                SELECT P.ProductID, 20, 0
+                FROM dbo.Products AS P
+                WHERE P.ProductGroupID = 3
+                  AND P.IsActive = 1
+                  AND P.IsArchived = 0
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM dbo.ProductInventory AS PI WITH (UPDLOCK, HOLDLOCK)
+                      WHERE PI.ProductID = P.ProductID
+                  );
+
+                SELECT COUNT(*) FROM @AffectedProducts;";
+
+            using SqlCommand command = new SqlCommand(query, connection, transaction);
+            int affectedProducts = Convert.ToInt32(command.ExecuteScalar());
+            transaction.Commit();
+            return affectedProducts;
+        }
+
         // 3. Retrieve products and their available inventory
         public DataTable GetProductsByGroup(int productGroupID)
         {
@@ -189,7 +230,22 @@ namespace ChickenEggSystem.DAL
                         P.ProductName,
                         PC.CategoryName,
                         P.ProductDescription,
-                        P.SellingPrice,
+                        CASE
+                            WHEN P.ProductGroupID = 3 THEN
+                                CASE
+                                    WHEN UPPER(P.ProductName) LIKE '%BREAST%' THEN CAST(220 AS DECIMAL(18, 2))
+                                    WHEN UPPER(P.ProductName) LIKE '%FEET%' THEN CAST(75 AS DECIMAL(18, 2))
+                                    WHEN UPPER(P.ProductName) LIKE '%LEG%' THEN CAST(150 AS DECIMAL(18, 2))
+                                    WHEN UPPER(P.ProductName) LIKE '%NECK%' THEN CAST(100 AS DECIMAL(18, 2))
+                                    WHEN UPPER(P.ProductName) LIKE '%THIGH%' THEN CAST(170 AS DECIMAL(18, 2))
+                                    WHEN UPPER(P.ProductName) LIKE '%WING%' THEN CAST(190 AS DECIMAL(18, 2))
+                                    WHEN UPPER(P.ProductName) LIKE '%GIZZARD%' THEN CAST(130 AS DECIMAL(18, 2))
+                                    WHEN UPPER(P.ProductName) LIKE '%INTESTINE%' THEN CAST(90 AS DECIMAL(18, 2))
+                                    WHEN UPPER(P.ProductName) LIKE '%LIVER%' THEN CAST(120 AS DECIMAL(18, 2))
+                                    ELSE P.SellingPrice
+                                END
+                            ELSE P.SellingPrice
+                        END AS SellingPrice,
                         SU.UnitName AS SalesUnit,
                         IU.UnitName AS InventoryUnit,
                         P.MinimumOrderQuantity,

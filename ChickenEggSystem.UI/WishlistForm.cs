@@ -123,12 +123,32 @@ namespace ChickenEggSystem.UI
                 return;
             }
 
-            long productId = Convert.ToInt64(
-                dgvWishlist.SelectedRows[0].Cells["ProductID"].Value
-            );
-
-            using (SqlConnection con = DatabaseConnection.GetConnection())
+            DataGridViewRow selectedRow = dgvWishlist.SelectedRows[0];
+            if (!dgvWishlist.Columns.Contains("ProductID") ||
+                !dgvWishlist.Columns.Contains("WishlistItemID") ||
+                selectedRow.Cells["ProductID"].Value == null ||
+                selectedRow.Cells["WishlistItemID"].Value == null ||
+                selectedRow.Cells["ProductID"].Value == DBNull.Value ||
+                selectedRow.Cells["WishlistItemID"].Value == DBNull.Value)
             {
+                MessageBox.Show(
+                    "The selected wishlist item cannot be added to the cart.",
+                    "Wishlist Item Unavailable",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            long productId = Convert.ToInt64(selectedRow.Cells["ProductID"].Value);
+            long wishlistItemId = Convert.ToInt64(selectedRow.Cells["WishlistItemID"].Value);
+            int? requestedQuantity = PromptForQuantity(productId);
+            if (!requestedQuantity.HasValue)
+                return;
+
+            try
+            {
+                using (SqlConnection con = DatabaseConnection.GetConnection())
+                {
                 con.Open();
 
                 using (SqlTransaction transaction = con.BeginTransaction())
@@ -194,21 +214,33 @@ namespace ChickenEggSystem.UI
                     }
 
                     string unitQuery = @"
-                        SELECT SalesUnitID
-                        FROM dbo.Products
-                        WHERE ProductID = @ProductID
-                          AND IsActive = 1
-                          AND IsArchived = 0;";
+                        SELECT P.SalesUnitID,
+                               ISNULL(PI.QuantityOnHand, 0) - ISNULL(PI.QuantityReserved, 0) AS AvailableStock
+                        FROM dbo.Products AS P
+                        LEFT JOIN dbo.ProductInventory AS PI ON PI.ProductID = P.ProductID
+                        WHERE P.ProductID = @ProductID
+                          AND P.IsActive = 1
+                          AND P.IsArchived = 0;";
 
                     int? selectedUnitId;
+                    int availableStock;
                     using (SqlCommand unitCmd =
                            new SqlCommand(unitQuery, con, transaction))
                     {
                         unitCmd.Parameters.AddWithValue("@ProductID", productId);
-                        object unitResult = unitCmd.ExecuteScalar();
-                        selectedUnitId = unitResult == null || unitResult == DBNull.Value
-                            ? null
-                            : Convert.ToInt32(unitResult);
+                        using (SqlDataReader unitReader = unitCmd.ExecuteReader())
+                        {
+                            if (unitReader.Read())
+                            {
+                                selectedUnitId = Convert.ToInt32(unitReader["SalesUnitID"]);
+                                availableStock = Convert.ToInt32(unitReader["AvailableStock"]);
+                            }
+                            else
+                            {
+                                selectedUnitId = null;
+                                availableStock = 0;
+                            }
+                        }
                     }
 
                     if (!selectedUnitId.HasValue)
@@ -223,9 +255,38 @@ namespace ChickenEggSystem.UI
                         return;
                     }
 
+                    int existingCartQuantity = 0;
+                    string cartQuantityQuery = @"
+                        SELECT Quantity
+                        FROM dbo.ShoppingCartItems
+                        WHERE CartID = @CartID
+                          AND ProductID = @ProductID
+                          AND SelectedUnitID = @SelectedUnitID;";
+                    using (SqlCommand cartQuantityCmd =
+                           new SqlCommand(cartQuantityQuery, con, transaction))
+                    {
+                        cartQuantityCmd.Parameters.AddWithValue("@CartID", cartId.Value);
+                        cartQuantityCmd.Parameters.AddWithValue("@ProductID", productId);
+                        cartQuantityCmd.Parameters.AddWithValue("@SelectedUnitID", selectedUnitId.Value);
+                        object cartQuantityResult = cartQuantityCmd.ExecuteScalar();
+                        if (cartQuantityResult != null && cartQuantityResult != DBNull.Value)
+                            existingCartQuantity = Convert.ToInt32(cartQuantityResult);
+                    }
+
+                    if (existingCartQuantity + requestedQuantity.Value > availableStock)
+                    {
+                        transaction.Rollback();
+                        MessageBox.Show(
+                            "The requested quantity exceeds the available stock for this product.",
+                            "Insufficient Stock",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        return;
+                    }
+
                     string updateQuery = @"
                         UPDATE dbo.ShoppingCartItems
-                        SET Quantity = Quantity + 1,
+                        SET Quantity = Quantity + @Quantity,
                             DateUpdated = SYSDATETIME()
                         WHERE CartID = @CartID
                           AND ProductID = @ProductID
@@ -237,6 +298,7 @@ namespace ChickenEggSystem.UI
                         updateCmd.Parameters.AddWithValue("@CartID", cartId.Value);
                         updateCmd.Parameters.AddWithValue("@ProductID", productId);
                         updateCmd.Parameters.AddWithValue("@SelectedUnitID", selectedUnitId.Value);
+                        updateCmd.Parameters.AddWithValue("@Quantity", requestedQuantity.Value);
 
                         if (updateCmd.ExecuteNonQuery() == 0)
                         {
@@ -244,7 +306,7 @@ namespace ChickenEggSystem.UI
                                 INSERT INTO dbo.ShoppingCartItems
                                     (CartID, ProductID, Quantity, SelectedUnitID)
                                 VALUES
-                                    (@CartID, @ProductID, 1, @SelectedUnitID);";
+                                    (@CartID, @ProductID, @Quantity, @SelectedUnitID);";
 
                             using (SqlCommand insertCmd =
                                    new SqlCommand(insertQuery, con, transaction))
@@ -252,16 +314,132 @@ namespace ChickenEggSystem.UI
                                 insertCmd.Parameters.AddWithValue("@CartID", cartId.Value);
                                 insertCmd.Parameters.AddWithValue("@ProductID", productId);
                                 insertCmd.Parameters.AddWithValue("@SelectedUnitID", selectedUnitId.Value);
+                                insertCmd.Parameters.AddWithValue("@Quantity", requestedQuantity.Value);
                                 insertCmd.ExecuteNonQuery();
                             }
                         }
                     }
 
+                    string removeWishlistItemQuery = @"
+                        DELETE WI
+                        FROM dbo.WishlistItems AS WI
+                        INNER JOIN dbo.Wishlists AS W
+                            ON WI.WishlistID = W.WishlistID
+                        INNER JOIN dbo.Customers AS C
+                            ON W.CustomerID = C.CustomerID
+                        WHERE C.UserID = @UserID
+                          AND WI.WishlistItemID = @WishlistItemID;";
+
+                    using (SqlCommand removeWishlistItemCmd =
+                           new SqlCommand(removeWishlistItemQuery, con, transaction))
+                    {
+                        removeWishlistItemCmd.Parameters.AddWithValue("@UserID", currentUserId);
+                        removeWishlistItemCmd.Parameters.AddWithValue("@WishlistItemID", wishlistItemId);
+                        if (removeWishlistItemCmd.ExecuteNonQuery() != 1)
+                        {
+                            throw new InvalidOperationException(
+                                "The wishlist item could not be removed. The cart was not changed.");
+                        }
+                    }
+
                     transaction.Commit();
                 }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not add the product to your cart: " + ex.Message,
+                    "Cart Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
             }
 
-            MessageBox.Show("Product successfully added to cart!");
+            MessageBox.Show(
+                requestedQuantity.Value + " item(s) added to cart and removed from your wishlist.",
+                "Cart Updated",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            LoadWishlist();
+        }
+
+        private int? PromptForQuantity(long productId)
+        {
+            int availableStock;
+            try
+            {
+                availableStock = new ShoppingCartRepository().GetAvailableStock(productId);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not check product availability: " + ex.Message,
+                    "Cart Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return null;
+            }
+
+            if (availableStock < 1)
+            {
+                MessageBox.Show(
+                    "This product is currently out of stock or unavailable.",
+                    "Product Unavailable",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return null;
+            }
+
+            using Form quantityForm = new Form
+            {
+                Text = "Select Quantity",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                ShowInTaskbar = false,
+                ClientSize = new Size(310, 145)
+            };
+            Label prompt = new Label
+            {
+                Text = "How many would you like? (Available: " + availableStock + ")",
+                AutoSize = true,
+                Location = new Point(15, 15)
+            };
+            NumericUpDown quantityInput = new NumericUpDown
+            {
+                Minimum = 1,
+                Maximum = availableStock,
+                Value = 1,
+                Location = new Point(18, 48),
+                Width = 270
+            };
+            Button confirmButton = new Button
+            {
+                Text = "Add to Cart",
+                DialogResult = DialogResult.OK,
+                Location = new Point(105, 95),
+                Width = 85
+            };
+            Button cancelButton = new Button
+            {
+                Text = "Cancel",
+                DialogResult = DialogResult.Cancel,
+                Location = new Point(200, 95),
+                Width = 85
+            };
+
+            quantityForm.Controls.Add(prompt);
+            quantityForm.Controls.Add(quantityInput);
+            quantityForm.Controls.Add(confirmButton);
+            quantityForm.Controls.Add(cancelButton);
+            quantityForm.AcceptButton = confirmButton;
+            quantityForm.CancelButton = cancelButton;
+
+            return quantityForm.ShowDialog(this) == DialogResult.OK
+                ? decimal.ToInt32(quantityInput.Value)
+                : null;
         }
 
         private void btnBack_Click(object sender, EventArgs e)

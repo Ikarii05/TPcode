@@ -9,6 +9,11 @@ namespace ChickenEggSystem.BLL
         private readonly ProductRepository productRepository =
             new ProductRepository();
 
+        public int SetDressedChickenAvailableStockToTwenty()
+        {
+            return productRepository.SetDressedChickenAvailableStockToTwenty();
+        }
+
         // Get all active dashboard groups
         public DataTable GetProductGroups()
         {

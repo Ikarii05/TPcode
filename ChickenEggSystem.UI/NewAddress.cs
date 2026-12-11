@@ -14,6 +14,8 @@ namespace ChickenEggSystem.UI
         private readonly int userID;
         private readonly UserService userService = new UserService();
 
+        public bool ReturnToUserProfileRequested { get; private set; }
+
         // Region -> Provinces
         Dictionary<string, List<string>> provinces =
             new Dictionary<string, List<string>>()
@@ -801,6 +803,7 @@ namespace ChickenEggSystem.UI
             txtFirstname.ReadOnly = true;
             txtMiddlename.ReadOnly = true;
             txtLastname.ReadOnly = true;
+            txtPhoneNum.ReadOnly = true;
             txtEmail.ReadOnly = true;
         }
 
@@ -949,6 +952,7 @@ namespace ChickenEggSystem.UI
 
         private void btnBack_Click(object sender, EventArgs e)
         {
+            ReturnToUserProfileRequested = true;
             DialogResult = DialogResult.Cancel;
             Close();
         }

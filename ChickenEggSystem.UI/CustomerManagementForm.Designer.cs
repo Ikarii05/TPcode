@@ -303,6 +303,7 @@
             Controls.Add(lblCustomerCode);
             Controls.Add(lblTitle);
             Name = "CustomerManagementForm";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "CustomerManagementForm";
             ((System.ComponentModel.ISupportInitialize)dgvCustomers).EndInit();
             ResumeLayout(false);

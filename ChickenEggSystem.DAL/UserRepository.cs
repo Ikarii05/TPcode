@@ -335,6 +335,242 @@ namespace ChickenEggSystem.DAL
             return profile;
         }
 
+        public void SaveCustomerProfile(
+            int userID,
+            string firstName,
+            string middleName,
+            string lastName,
+            string contactNumber,
+            string email,
+            string street,
+            string region,
+            string province,
+            string municipality,
+            string barangay,
+            string postalCode)
+        {
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+
+            using SqlTransaction transaction = connection.BeginTransaction();
+            int customerID;
+            using (SqlCommand customerCommand = new SqlCommand(
+                "SELECT CustomerID FROM dbo.Customers WHERE UserID = @UserID;",
+                connection,
+                transaction))
+            {
+                customerCommand.Parameters.AddWithValue("@UserID", userID);
+                object? customerResult = customerCommand.ExecuteScalar();
+                if (customerResult == null || customerResult == DBNull.Value)
+                {
+                    throw new InvalidOperationException(
+                        "No customer profile is linked to this account.");
+                }
+
+                customerID = Convert.ToInt32(customerResult);
+            }
+
+            string fullName = string.Join(" ", new[]
+                { firstName, middleName, lastName }
+                .Where(part => !string.IsNullOrWhiteSpace(part)));
+
+            using (SqlCommand customerUpdate = new SqlCommand(
+                @"UPDATE dbo.Customers
+                  SET FirstName = @FirstName,
+                      MiddleName = @MiddleName,
+                      LastName = @LastName,
+                      FullName = @FullName,
+                      ContactNumber = @ContactNumber,
+                      Email = @Email
+                  WHERE CustomerID = @CustomerID;
+
+                  UPDATE dbo.Users
+                  SET FullName = @FullName,
+                      PhoneNumber = @ContactNumber,
+                      Email = @Email
+                  WHERE UserID = @UserID;",
+                connection,
+                transaction))
+            {
+                customerUpdate.Parameters.AddWithValue("@FirstName", firstName);
+                customerUpdate.Parameters.AddWithValue(
+                    "@MiddleName",
+                    string.IsNullOrWhiteSpace(middleName)
+                        ? DBNull.Value
+                        : middleName);
+                customerUpdate.Parameters.AddWithValue("@LastName", lastName);
+                customerUpdate.Parameters.AddWithValue("@FullName", fullName);
+                customerUpdate.Parameters.AddWithValue("@ContactNumber", contactNumber);
+                customerUpdate.Parameters.AddWithValue("@Email", email);
+                customerUpdate.Parameters.AddWithValue("@CustomerID", customerID);
+                customerUpdate.Parameters.AddWithValue("@UserID", userID);
+                customerUpdate.ExecuteNonQuery();
+            }
+
+            object? addressResult;
+            using (SqlCommand addressCommand = new SqlCommand(
+                @"SELECT TOP (1) AddressID
+                  FROM dbo.CustomerAddresses WITH (UPDLOCK, HOLDLOCK)
+                  WHERE CustomerID = @CustomerID
+                  ORDER BY IsDefault DESC, AddressID DESC;",
+                connection,
+                transaction))
+            {
+                addressCommand.Parameters.AddWithValue("@CustomerID", customerID);
+                addressResult = addressCommand.ExecuteScalar();
+            }
+
+            if (addressResult != null && addressResult != DBNull.Value)
+            {
+                using SqlCommand addressUpdate = new SqlCommand(
+                    @"UPDATE dbo.CustomerAddresses
+                      SET RecipientName = @FullName,
+                          ContactNumber = @ContactNumber,
+                          Street = @Street,
+                          Region = @Region,
+                          Province = @Province,
+                          Municipality = @Municipality,
+                          Barangay = @Barangay,
+                          PostalCode = @PostalCode
+                      WHERE AddressID = @AddressID;",
+                    connection,
+                    transaction);
+                AddAddressParameters(
+                    addressUpdate,
+                    customerID,
+                    fullName,
+                    contactNumber,
+                    street,
+                    region,
+                    province,
+                    municipality,
+                    barangay,
+                    postalCode);
+                addressUpdate.Parameters.AddWithValue(
+                    "@AddressID", Convert.ToInt32(addressResult));
+                addressUpdate.ExecuteNonQuery();
+            }
+            else
+            {
+                using SqlCommand addressInsert = new SqlCommand(
+                    @"INSERT INTO dbo.CustomerAddresses
+                          (CustomerID, RecipientName, ContactNumber, Street, Barangay,
+                           Municipality, Province, Region, PostalCode, IsDefault)
+                      VALUES
+                          (@CustomerID, @FullName, @ContactNumber, @Street, @Barangay,
+                           @Municipality, @Province, @Region, @PostalCode, 1);",
+                    connection,
+                    transaction);
+                AddAddressParameters(
+                    addressInsert,
+                    customerID,
+                    fullName,
+                    contactNumber,
+                    street,
+                    region,
+                    province,
+                    municipality,
+                    barangay,
+                    postalCode);
+                addressInsert.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
+        }
+
+        private static void AddAddressParameters(
+            SqlCommand command,
+            int customerID,
+            string fullName,
+            string contactNumber,
+            string street,
+            string region,
+            string province,
+            string municipality,
+            string barangay,
+            string postalCode)
+        {
+            command.Parameters.AddWithValue("@CustomerID", customerID);
+            command.Parameters.AddWithValue("@FullName", fullName);
+            command.Parameters.AddWithValue("@ContactNumber", contactNumber);
+            command.Parameters.AddWithValue("@Street", street);
+            command.Parameters.AddWithValue("@Region", region);
+            command.Parameters.AddWithValue("@Province", province);
+            command.Parameters.AddWithValue("@Municipality", municipality);
+            command.Parameters.AddWithValue("@Barangay", barangay);
+            command.Parameters.AddWithValue("@PostalCode", postalCode);
+        }
+
+        public string GetCustomerPaymentMethod(int userID)
+        {
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+            EnsureCustomerPaymentMethodsTable(connection);
+
+            const string query = @"
+                SELECT CPM.PaymentMethod
+                FROM dbo.CustomerPaymentMethods AS CPM
+                INNER JOIN dbo.Customers AS C
+                    ON CPM.CustomerID = C.CustomerID
+                WHERE C.UserID = @UserID;";
+
+            using SqlCommand command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@UserID", userID);
+            object? result = command.ExecuteScalar();
+            return result == null || result == DBNull.Value
+                ? string.Empty
+                : Convert.ToString(result) ?? string.Empty;
+        }
+
+        public void SaveCustomerPaymentMethod(int userID, string paymentMethod)
+        {
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+            EnsureCustomerPaymentMethodsTable(connection);
+
+            const string query = @"
+                DECLARE @CustomerID INT = (
+                    SELECT CustomerID FROM dbo.Customers WHERE UserID = @UserID
+                );
+
+                IF @CustomerID IS NULL
+                    THROW 50001, 'No customer profile is linked to this account.', 1;
+
+                UPDATE dbo.CustomerPaymentMethods
+                SET PaymentMethod = @PaymentMethod,
+                    DateUpdated = SYSDATETIME()
+                WHERE CustomerID = @CustomerID;
+
+                IF @@ROWCOUNT = 0
+                BEGIN
+                    INSERT INTO dbo.CustomerPaymentMethods (CustomerID, PaymentMethod)
+                    VALUES (@CustomerID, @PaymentMethod);
+                END;";
+
+            using SqlCommand command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@UserID", userID);
+            command.Parameters.AddWithValue("@PaymentMethod", paymentMethod);
+            command.ExecuteNonQuery();
+        }
+
+        private static void EnsureCustomerPaymentMethodsTable(SqlConnection connection)
+        {
+            const string query = @"
+                IF OBJECT_ID(N'dbo.CustomerPaymentMethods', N'U') IS NULL
+                BEGIN
+                    CREATE TABLE dbo.CustomerPaymentMethods
+                    (
+                        CustomerID INT NOT NULL PRIMARY KEY,
+                        PaymentMethod NVARCHAR(50) NOT NULL,
+                        DateUpdated DATETIME2 NOT NULL
+                            CONSTRAINT DF_CustomerPaymentMethods_DateUpdated DEFAULT SYSDATETIME()
+                    );
+                END;";
+
+            using SqlCommand command = new SqlCommand(query, connection);
+            command.ExecuteNonQuery();
+        }
+
         public DataTable LoginUser(string username, string password)
         {
             DataTable userTable = new DataTable();

@@ -15,10 +15,13 @@ namespace ChickenEggSystem.UI
         private readonly UserService userService = new UserService();
         private bool isEditing = false;
 
+        public bool OpenNewAddressRequested { get; private set; }
+
         public UserProfileForm(int userID)
         {
             InitializeComponent();
             this.userID = userID;
+            SetFieldsEditable(false);
         }
 
         private void lblFirstNameUserProfile_Click(object sender, EventArgs e)
@@ -33,39 +36,47 @@ namespace ChickenEggSystem.UI
 
         private void btnEdit_Click(object sender, EventArgs e)
         {
-
-
-
             if (!isEditing)
             {
-
                 SetFieldsEditable(true);
-
                 btnEdit.Text = "Save Changes";
                 isEditing = true;
+                return;
             }
-            else
+
+            try
             {
+                userService.SaveCustomerProfile(
+                    userID,
+                    textBox2.Text,
+                    textBox8.Text,
+                    textBox1.Text,
+                    textBox4.Text,
+                    textBox7.Text,
+                    textBox5.Text,
+                    textBox6.Text,
+                    textBox9.Text,
+                    textBox10.Text,
+                    textBox11.Text,
+                    txtPostalCode.Text);
 
-                if (string.IsNullOrWhiteSpace(textBox1.Text) ||
-                    string.IsNullOrWhiteSpace(textBox2.Text) ||
-                    string.IsNullOrWhiteSpace(textBox4.Text) ||
-                    string.IsNullOrWhiteSpace(textBox5.Text) ||
-                    string.IsNullOrWhiteSpace(textBox6.Text) ||
-                    string.IsNullOrWhiteSpace(textBox7.Text) ||
-                    string.IsNullOrWhiteSpace(txtPostalCode.Text))
-                {
-                    MessageBox.Show("Please complete all fields.");
-                    return;
-                }
-
-
-                SetFieldsEditable(false);
-
+                LoadProfile();
                 btnEdit.Text = "Edit Profile";
                 isEditing = false;
 
-                MessageBox.Show("Profile saved successfully!");
+                MessageBox.Show(
+                    "Profile saved successfully.",
+                    "Profile Updated",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not save your profile: " + ex.Message,
+                    "Profile Save Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
         private void SetFieldsEditable(bool editable)
@@ -76,6 +87,10 @@ namespace ChickenEggSystem.UI
             textBox5.ReadOnly = !editable; // Address
             textBox6.ReadOnly = !editable; // Region
             textBox7.ReadOnly = !editable; // Email
+            textBox8.ReadOnly = !editable; // Middle Name
+            textBox9.ReadOnly = !editable; // Province
+            textBox10.ReadOnly = !editable; // Municipality
+            textBox11.ReadOnly = !editable; // Barangay
             txtPostalCode.ReadOnly = !editable; // Postal Code
 
             textBox3.ReadOnly = true; // Username stays locked
@@ -124,6 +139,14 @@ namespace ChickenEggSystem.UI
             txtPostalCode.Text = Convert.ToString(row["PostalCode"]);
             lblUserNamePanelUserProfile.Text = textBox3.Text;
 
+            string savedPaymentMethod = userService.GetCustomerPaymentMethod(userID);
+            cmbPaymentmethod.SelectedItem = cmbPaymentmethod.Items
+                .Cast<object>()
+                .FirstOrDefault(item => string.Equals(
+                    Convert.ToString(item),
+                    savedPaymentMethod,
+                    StringComparison.OrdinalIgnoreCase));
+
             SetFieldsEditable(false);
 
             if (row["CustomerID"] == DBNull.Value)
@@ -146,13 +169,46 @@ namespace ChickenEggSystem.UI
             }
         }
 
+        private void btnAddPayment_Click(object sender, EventArgs e)
+        {
+            if (cmbPaymentmethod.SelectedItem == null)
+            {
+                MessageBox.Show(
+                    "Please select a payment method.",
+                    "Payment Method Required",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
+            }
+
+            try
+            {
+                userService.SaveCustomerPaymentMethod(
+                    userID,
+                    Convert.ToString(cmbPaymentmethod.SelectedItem) ?? string.Empty);
+                MessageBox.Show(
+                    "Payment method saved for this account.",
+                    "Payment Method Saved",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not save the payment method: " + ex.Message,
+                    "Payment Method Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+        }
+
         private void btnNewAddress_Click(object sender, EventArgs e)
         {
-            using NewAddress newAddressForm = new NewAddress(userID);
-            if (newAddressForm.ShowDialog(this) == DialogResult.OK)
-            {
-                LoadProfile();
-            }
+            OpenNewAddressRequested = true;
+            Close();
         }
 
         private void btnLogout_Click(object sender, EventArgs e)

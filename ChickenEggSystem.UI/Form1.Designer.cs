@@ -30,6 +30,8 @@
         {
             btnUserManagement = new Button();
             btnLogout = new Button();
+            btnAddGibletsStock = new Button();
+            button1 = new Button();
             SuspendLayout();
             // 
             // btnUserManagement
@@ -53,14 +55,36 @@
             btnLogout.UseVisualStyleBackColor = true;
             btnLogout.Click += btnLogout_Click;
             // 
+            // btnAddGibletsStock
+            // 
+            btnAddGibletsStock.Location = new Point(54, 82);
+            btnAddGibletsStock.Name = "btnAddGibletsStock";
+            btnAddGibletsStock.Size = new Size(240, 45);
+            btnAddGibletsStock.TabIndex = 1;
+            btnAddGibletsStock.Text = "SET DRESSED CHICKEN STOCK TO 20";
+            btnAddGibletsStock.UseVisualStyleBackColor = true;
+            btnAddGibletsStock.Click += btnSetDressedChickenStock_Click;
+            // 
+            // button1
+            // 
+            button1.Location = new Point(536, 82);
+            button1.Name = "button1";
+            button1.Size = new Size(180, 45);
+            button1.TabIndex = 2;
+            button1.Text = "VIEW ORDER";
+            button1.UseVisualStyleBackColor = true;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(button1);
             Controls.Add(btnLogout);
+            Controls.Add(btnAddGibletsStock);
             Controls.Add(btnUserManagement);
             Name = "Form1";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "Form1";
             Load += Form1_Load_1;
             ResumeLayout(false);
@@ -70,5 +94,7 @@
 
         private Button btnUserManagement;
         private Button btnLogout;
+        private Button btnAddGibletsStock;
+        private Button button1;
     }
 }

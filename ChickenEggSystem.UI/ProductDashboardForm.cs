@@ -21,7 +21,7 @@ namespace ChickenEggSystem.UI
         private void pnlLiveChicken_Click(object sender, EventArgs e)
         {
             ProductGroupProductsForm productsForm =
-    new ProductGroupProductsForm(2, "Live Chicken");
+    new ProductGroupProductsForm(2, "Live Chicken", userID);
 
             productsForm.ShowDialog();
         }
@@ -29,7 +29,7 @@ namespace ChickenEggSystem.UI
         private void pnlDressedChicken_Click(object sender, EventArgs e)
         {
             ProductGroupProductsForm productsForm =
-    new ProductGroupProductsForm(3, "Dressed Chicken");
+    new ProductGroupProductsForm(3, "Dressed Chicken", userID);
 
             productsForm.ShowDialog();
         }
@@ -37,7 +37,7 @@ namespace ChickenEggSystem.UI
         private void pnlEggs_Click(object sender, EventArgs e)
         {
             ProductGroupProductsForm productsForm =
-    new ProductGroupProductsForm(4, "Eggs");
+    new ProductGroupProductsForm(4, "Eggs", userID);
 
             productsForm.ShowDialog();
         }
@@ -45,7 +45,7 @@ namespace ChickenEggSystem.UI
         private void pnlHerbs_Click(object sender, EventArgs e)
         {
             ProductGroupProductsForm productsForm =
-    new ProductGroupProductsForm(5, "Herbs");
+    new ProductGroupProductsForm(5, "Herbs", userID);
 
             productsForm.ShowDialog();
         }
@@ -69,14 +69,40 @@ namespace ChickenEggSystem.UI
 
         private void btnCart_Click(object sender, EventArgs e)
         {
-            using Cart cartForm = new Cart();
+            using Cart cartForm = new Cart(userID);
             cartForm.ShowDialog(this);
         }
 
         private void btnMore_Click(object sender, EventArgs e)
         {
-            using UserProfileForm userProfileForm = new UserProfileForm(userID);
-            userProfileForm.ShowDialog(this);
+            Hide();
+
+            bool reopenUserProfile;
+            do
+            {
+                using UserProfileForm userProfileForm = new UserProfileForm(userID);
+                userProfileForm.ShowDialog(this);
+                reopenUserProfile = false;
+
+                if (userProfileForm.OpenNewAddressRequested)
+                {
+                    using NewAddress newAddressForm = new NewAddress(userID);
+                    newAddressForm.ShowDialog(this);
+                    reopenUserProfile = newAddressForm.ReturnToUserProfileRequested;
+                }
+            }
+            while (reopenUserProfile);
+
+            if (!IsDisposed)
+            {
+                Show();
+                Activate();
+            }
+        }
+
+        private void ProductDashboardForm_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }
