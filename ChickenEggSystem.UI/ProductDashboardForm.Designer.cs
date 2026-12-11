@@ -37,7 +37,9 @@
             lblEggs = new Label();
             pnlHerbs = new Panel();
             lblHerbs = new Label();
-            btnLogout = new Button();
+            btnWishlist = new Button();
+            btnCart = new Button();
+            btnMore = new Button();
             pnlLiveChicken.SuspendLayout();
             pnlDressedChicken.SuspendLayout();
             pnlEggs.SuspendLayout();
@@ -107,7 +109,7 @@
             pnlEggs.BorderStyle = BorderStyle.FixedSingle;
             pnlEggs.Controls.Add(lblEggs);
             pnlEggs.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            pnlEggs.Location = new Point(162, 375);
+            pnlEggs.Location = new Point(163, 325);
             pnlEggs.Name = "pnlEggs";
             pnlEggs.Size = new Size(240, 150);
             pnlEggs.TabIndex = 2;
@@ -130,7 +132,7 @@
             pnlHerbs.BorderStyle = BorderStyle.FixedSingle;
             pnlHerbs.Controls.Add(lblHerbs);
             pnlHerbs.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            pnlHerbs.Location = new Point(639, 376);
+            pnlHerbs.Location = new Point(638, 326);
             pnlHerbs.Name = "pnlHerbs";
             pnlHerbs.Size = new Size(240, 150);
             pnlHerbs.TabIndex = 2;
@@ -147,22 +149,48 @@
             lblHerbs.TabIndex = 2;
             lblHerbs.Text = "HERBS";
             // 
-            // btnLogout
+            // btnWishlist
             // 
-            btnLogout.Location = new Point(953, 12);
-            btnLogout.Name = "btnLogout";
-            btnLogout.Size = new Size(119, 40);
-            btnLogout.TabIndex = 3;
-            btnLogout.Text = "LOGOUT";
-            btnLogout.UseVisualStyleBackColor = true;
-            btnLogout.Click += btnLogout_Click;
+            btnWishlist.Location = new Point(224, 575);
+            btnWishlist.Name = "btnWishlist";
+            btnWishlist.Size = new Size(119, 40);
+            btnWishlist.TabIndex = 4;
+            btnWishlist.Text = "WISHLIST";
+            btnWishlist.UseVisualStyleBackColor = true;
+            btnWishlist.Click += btnWishlist_Click;
+            // 
+            // btnCart
+            // 
+            btnCart.Location = new Point(707, 575);
+            btnCart.Name = "btnCart";
+            btnCart.Size = new Size(113, 40);
+            btnCart.TabIndex = 5;
+            btnCart.Text = "CART";
+            btnCart.UseVisualStyleBackColor = true;
+            btnCart.Click += btnCart_Click;
+            // 
+            // btnMore
+            // 
+            btnMore.BackColor = Color.Transparent;
+            btnMore.FlatAppearance.BorderSize = 0;
+            btnMore.FlatStyle = FlatStyle.Flat;
+            btnMore.Font = new Font("Segoe UI", 15.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnMore.Location = new Point(997, 12);
+            btnMore.Name = "btnMore";
+            btnMore.Size = new Size(75, 38);
+            btnMore.TabIndex = 6;
+            btnMore.Text = "\t☰";
+            btnMore.UseVisualStyleBackColor = false;
+            btnMore.Click += btnMore_Click;
             // 
             // ProductDashboardForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1084, 661);
-            Controls.Add(btnLogout);
+            Controls.Add(btnMore);
+            Controls.Add(btnCart);
+            Controls.Add(btnWishlist);
             Controls.Add(pnlHerbs);
             Controls.Add(pnlEggs);
             Controls.Add(pnlDressedChicken);
@@ -196,6 +224,8 @@
         private Label lblDressedChicken;
         private Label lblEggs;
         private Label lblHerbs;
-        private Button btnLogout;
+        private Button btnWishlist;
+        private Button btnCart;
+        private Button btnMore;
     }
 }

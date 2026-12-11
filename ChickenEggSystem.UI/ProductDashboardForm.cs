@@ -10,9 +10,12 @@ namespace ChickenEggSystem.UI
 {
     public partial class ProductDashboardForm : Form
     {
-        public ProductDashboardForm()
+        private readonly int userID;
+
+        public ProductDashboardForm(int userID = 0)
         {
             InitializeComponent();
+            this.userID = userID;
         }
 
         private void pnlLiveChicken_Click(object sender, EventArgs e)
@@ -47,9 +50,33 @@ namespace ChickenEggSystem.UI
             productsForm.ShowDialog();
         }
 
-        private void btnLogout_Click(object sender, EventArgs e)
+        private void btnWishlist_Click(object sender, EventArgs e)
         {
-            Close();
+            if (userID <= 0)
+            {
+                MessageBox.Show(
+                    "Unable to open your wishlist because the signed-in user could not be identified.",
+                    "Wishlist Unavailable",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
+            }
+
+            using WishlistForm wishlistForm = new WishlistForm(userID);
+            wishlistForm.ShowDialog(this);
+        }
+
+        private void btnCart_Click(object sender, EventArgs e)
+        {
+            using Cart cartForm = new Cart();
+            cartForm.ShowDialog(this);
+        }
+
+        private void btnMore_Click(object sender, EventArgs e)
+        {
+            using UserProfileForm userProfileForm = new UserProfileForm(userID);
+            userProfileForm.ShowDialog(this);
         }
     }
 }

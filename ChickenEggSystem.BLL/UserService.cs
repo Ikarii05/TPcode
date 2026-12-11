@@ -37,6 +37,78 @@ namespace ChickenEggSystem.BLL
 
             return userRepository.RegisterUser(fullName, username, password);
         }
+
+        public string RegisterCustomer(
+            string fullName,
+            string firstName,
+            string middleName,
+            string lastName,
+            string username,
+            string password,
+            string confirmPassword,
+            string email,
+            string phoneNumber,
+            string region,
+            string province,
+            string municipality,
+            string barangay,
+            string street,
+            string postalCode)
+        {
+            if (new[] { fullName, firstName, lastName, username, password, email,
+                        phoneNumber, region, province, municipality, barangay, street, postalCode }
+                .Any(string.IsNullOrWhiteSpace))
+            {
+                return "Please complete all required fields.";
+            }
+
+            if (password != confirmPassword)
+            {
+                return "Passwords do not match!";
+            }
+
+            return userRepository.RegisterCustomer(
+                fullName.Trim(), firstName.Trim(), middleName.Trim(), lastName.Trim(),
+                username.Trim(), password, email.Trim(), phoneNumber.Trim(), region.Trim(), province.Trim(),
+                municipality.Trim(), barangay.Trim(), street.Trim(), postalCode.Trim());
+        }
+
+        public string SaveCustomerAddress(
+            int userID,
+            string contactNumber,
+            string region,
+            string province,
+            string municipality,
+            string barangay,
+            string street,
+            string postalCode)
+        {
+            if (userID <= 0)
+            {
+                throw new ArgumentException("Invalid User ID.");
+            }
+
+            if (new[] { contactNumber, region, province, municipality, barangay, street, postalCode }
+                .Any(string.IsNullOrWhiteSpace))
+            {
+                return "Please complete all required address fields.";
+            }
+
+            return userRepository.SaveCustomerAddress(
+                userID, contactNumber.Trim(), region.Trim(), province.Trim(), municipality.Trim(),
+                barangay.Trim(), street.Trim(), postalCode.Trim());
+        }
+
+        public DataTable GetCustomerProfile(int userID)
+        {
+            if (userID <= 0)
+            {
+                throw new ArgumentException("Invalid User ID.");
+            }
+
+            return userRepository.GetCustomerProfile(userID);
+        }
+
         public DataTable LoginUser(string username, string password)
         {
             if (string.IsNullOrWhiteSpace(username) ||

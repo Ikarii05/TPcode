@@ -60,7 +60,7 @@ namespace ChickenEggSystem.UI
                                  "Customer",
                                  StringComparison.OrdinalIgnoreCase))
                     {
-                        dashboard = new ProductDashboardForm();
+                        dashboard = new ProductDashboardForm(userID);
                     }
                     else
                     {

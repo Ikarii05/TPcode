@@ -842,11 +842,22 @@ namespace ChickenEggSystem.UI
             }.Where(name => !string.IsNullOrWhiteSpace(name)));
 
             UserService userService = new UserService();
-            string result = userService.RegisterUser(
+            string result = userService.RegisterCustomer(
                 fullName,
+                txtFirstname.Text.Trim(),
+                txtMiddlename.Text.Trim(),
+                txtLastname.Text.Trim(),
                 txtUserName.Text.Trim(),
                 txtPassword.Text,
-                txtConfirmPassword.Text
+                txtConfirmPassword.Text,
+                txtEmail.Text.Trim(),
+                txtPhoneNum.Text.Trim(),
+                cmbRegion.Text,
+                cmbProvince.Text,
+                cmbMunicipality.Text,
+                txtBarangay.Text.Trim(),
+                txtStreetName.Text.Trim(),
+                txtPostalCode.Text.Trim()
             );
 
             if (!result.StartsWith(

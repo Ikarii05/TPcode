@@ -98,6 +98,243 @@ namespace ChickenEggSystem.DAL
         }
 
 
+        public string RegisterCustomer(
+            string fullName,
+            string firstName,
+            string middleName,
+            string lastName,
+            string username,
+            string password,
+            string email,
+            string phoneNumber,
+            string region,
+            string province,
+            string municipality,
+            string barangay,
+            string street,
+            string postalCode)
+        {
+            try
+            {
+                using (SqlConnection connection = DatabaseConnection.GetConnection())
+                {
+                    connection.Open();
+                    using (SqlTransaction transaction = connection.BeginTransaction())
+                    {
+                        string checkQuery = @"
+                            SELECT COUNT(*)
+                            FROM dbo.Users
+                            WHERE Username = @Username;";
+
+                        using (SqlCommand checkCommand = new SqlCommand(checkQuery, connection, transaction))
+                        {
+                            checkCommand.Parameters.AddWithValue("@Username", username);
+                            if (Convert.ToInt32(checkCommand.ExecuteScalar()) > 0)
+                            {
+                                transaction.Rollback();
+                                return "Username already exists!";
+                            }
+                        }
+
+                        int userID;
+                        string userQuery = @"
+                            INSERT INTO dbo.Users
+                                (FullName, Username, PasswordHash, Email, PhoneNumber,
+                                 IsActive, ApprovalStatus, DateCreated)
+                            VALUES
+                                (@FullName, @Username, @Password, @Email, @PhoneNumber,
+                                 0, 'Pending', SYSDATETIME());
+                            SELECT CAST(SCOPE_IDENTITY() AS INT);";
+
+                        using (SqlCommand userCommand = new SqlCommand(userQuery, connection, transaction))
+                        {
+                            userCommand.Parameters.AddWithValue("@FullName", fullName);
+                            userCommand.Parameters.AddWithValue("@Username", username);
+                            userCommand.Parameters.AddWithValue("@Password", password);
+                            userCommand.Parameters.AddWithValue("@Email", email);
+                            userCommand.Parameters.AddWithValue("@PhoneNumber", phoneNumber);
+                            userID = Convert.ToInt32(userCommand.ExecuteScalar());
+                        }
+
+                        int customerID;
+                        string customerQuery = @"
+                            INSERT INTO dbo.Customers
+                                (UserID, FullName, FirstName, MiddleName, LastName,
+                                 ContactNumber, Email, DateRegistered, IsActive)
+                            VALUES
+                                (@UserID, @FullName, @FirstName, @MiddleName, @LastName,
+                                 @PhoneNumber, @Email, SYSDATETIME(), 1);
+                            SELECT CAST(SCOPE_IDENTITY() AS INT);";
+
+                        using (SqlCommand customerCommand = new SqlCommand(customerQuery, connection, transaction))
+                        {
+                            customerCommand.Parameters.AddWithValue("@UserID", userID);
+                            customerCommand.Parameters.AddWithValue("@FullName", fullName);
+                            customerCommand.Parameters.AddWithValue("@FirstName", firstName);
+                            customerCommand.Parameters.AddWithValue("@MiddleName", middleName);
+                            customerCommand.Parameters.AddWithValue("@LastName", lastName);
+                            customerCommand.Parameters.AddWithValue("@PhoneNumber", phoneNumber);
+                            customerCommand.Parameters.AddWithValue("@Email", email);
+                            customerID = Convert.ToInt32(customerCommand.ExecuteScalar());
+                        }
+
+                        string addressQuery = @"
+                            INSERT INTO dbo.CustomerAddresses
+                                (CustomerID, RecipientName, ContactNumber, Street, Barangay,
+                                 Municipality, Province, Region, PostalCode, IsDefault)
+                            VALUES
+                                (@CustomerID, @RecipientName, @PhoneNumber, @Street, @Barangay,
+                                 @Municipality, @Province, @Region, @PostalCode, 1);";
+
+                        using (SqlCommand addressCommand = new SqlCommand(addressQuery, connection, transaction))
+                        {
+                            addressCommand.Parameters.AddWithValue("@CustomerID", customerID);
+                            addressCommand.Parameters.AddWithValue("@RecipientName", fullName);
+                            addressCommand.Parameters.AddWithValue("@PhoneNumber", phoneNumber);
+                            addressCommand.Parameters.AddWithValue("@Street", street);
+                            addressCommand.Parameters.AddWithValue("@Barangay", barangay);
+                            addressCommand.Parameters.AddWithValue("@Municipality", municipality);
+                            addressCommand.Parameters.AddWithValue("@Province", province);
+                            addressCommand.Parameters.AddWithValue("@Region", region);
+                            addressCommand.Parameters.AddWithValue("@PostalCode", postalCode);
+                            addressCommand.ExecuteNonQuery();
+                        }
+
+                        transaction.Commit();
+                        return "Registration successful! Please wait for Administrator approval.";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return "Registration error: " + ex.Message;
+            }
+        }
+
+        public string SaveCustomerAddress(
+            int userID,
+            string contactNumber,
+            string region,
+            string province,
+            string municipality,
+            string barangay,
+            string street,
+            string postalCode)
+        {
+            try
+            {
+                using (SqlConnection connection = DatabaseConnection.GetConnection())
+                {
+                    connection.Open();
+                    using (SqlTransaction transaction = connection.BeginTransaction())
+                    {
+                        int customerID;
+                        string fullName;
+                        using (SqlCommand customerCommand = new SqlCommand(
+                            @"SELECT CustomerID, FullName
+                              FROM dbo.Customers
+                              WHERE UserID = @UserID;", connection, transaction))
+                        {
+                            customerCommand.Parameters.AddWithValue("@UserID", userID);
+                            using (SqlDataReader reader = customerCommand.ExecuteReader())
+                            {
+                                if (!reader.Read())
+                                {
+                                    transaction.Rollback();
+                                    return "No customer profile is linked to this account. Contact support before adding an address.";
+                                }
+
+                                customerID = reader.GetInt32(0);
+                                fullName = reader.GetString(1);
+                            }
+                        }
+
+                        using (SqlCommand updateCommand = new SqlCommand(
+                            "UPDATE dbo.CustomerAddresses SET IsDefault = 0 WHERE CustomerID = @CustomerID;",
+                            connection, transaction))
+                        {
+                            updateCommand.Parameters.AddWithValue("@CustomerID", customerID);
+                            updateCommand.ExecuteNonQuery();
+                        }
+
+                        const string insertQuery = @"
+                            INSERT INTO dbo.CustomerAddresses
+                                (CustomerID, RecipientName, ContactNumber, Street, Barangay,
+                                 Municipality, Province, Region, PostalCode, IsDefault)
+                            VALUES
+                                (@CustomerID, @RecipientName, @ContactNumber, @Street, @Barangay,
+                                 @Municipality, @Province, @Region, @PostalCode, 1);";
+                        using (SqlCommand insertCommand = new SqlCommand(insertQuery, connection, transaction))
+                        {
+                            insertCommand.Parameters.AddWithValue("@CustomerID", customerID);
+                            insertCommand.Parameters.AddWithValue("@RecipientName", fullName);
+                            insertCommand.Parameters.AddWithValue("@ContactNumber", contactNumber);
+                            insertCommand.Parameters.AddWithValue("@Street", street);
+                            insertCommand.Parameters.AddWithValue("@Barangay", barangay);
+                            insertCommand.Parameters.AddWithValue("@Municipality", municipality);
+                            insertCommand.Parameters.AddWithValue("@Province", province);
+                            insertCommand.Parameters.AddWithValue("@Region", region);
+                            insertCommand.Parameters.AddWithValue("@PostalCode", postalCode);
+                            insertCommand.ExecuteNonQuery();
+                        }
+
+                        transaction.Commit();
+                        return "Address saved successfully.";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return "Address save error: " + ex.Message;
+            }
+        }
+
+        public DataTable GetCustomerProfile(int userID)
+        {
+            DataTable profile = new DataTable();
+            using (SqlConnection connection = DatabaseConnection.GetConnection())
+            {
+                string query = @"
+                    SELECT TOP (1)
+                        U.Username,
+                        U.FullName,
+                        C.CustomerID,
+                        C.FirstName,
+                        C.MiddleName,
+                        C.LastName,
+                        COALESCE(A.ContactNumber, C.ContactNumber, U.PhoneNumber) AS ContactNumber,
+                        COALESCE(C.Email, U.Email) AS Email,
+                        A.AddressID,
+                        A.Street,
+                        A.Region,
+                        A.Province,
+                        A.Municipality,
+                        A.Barangay,
+                        A.PostalCode
+                    FROM dbo.Users AS U
+                    LEFT JOIN dbo.Customers AS C ON C.UserID = U.UserID
+                    OUTER APPLY (
+                        SELECT TOP (1) CA.AddressID, CA.ContactNumber, CA.Street, CA.Region, CA.Province,
+                                       CA.Municipality, CA.Barangay, CA.PostalCode
+                        FROM dbo.CustomerAddresses AS CA
+                        WHERE CA.CustomerID = C.CustomerID
+                        ORDER BY CA.IsDefault DESC, CA.AddressID DESC
+                    ) AS A
+                    WHERE U.UserID = @UserID;";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@UserID", userID);
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(command))
+                    {
+                        adapter.Fill(profile);
+                    }
+                }
+            }
+
+            return profile;
+        }
+
         public DataTable LoginUser(string username, string password)
         {
             DataTable userTable = new DataTable();
