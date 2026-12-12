@@ -400,6 +400,7 @@ namespace ChickenEggSystem.UI
                 MinimizeBox = false,
                 MaximizeBox = false,
                 ShowInTaskbar = false,
+                BackColor = Color.LightPink,
                 ClientSize = new Size(310, 145)
             };
             Label prompt = new Label

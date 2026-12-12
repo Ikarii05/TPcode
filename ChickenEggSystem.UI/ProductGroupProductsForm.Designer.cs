@@ -119,6 +119,8 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.LightPink;
+            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(1420, 661);
             Controls.Add(btnBuyNow);
             Controls.Add(btnAddToCart);

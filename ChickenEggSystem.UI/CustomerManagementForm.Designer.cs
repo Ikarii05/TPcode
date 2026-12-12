@@ -278,6 +278,8 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.LightPink;
+            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(884, 661);
             Controls.Add(dgvCustomers);
             Controls.Add(btnSearch);

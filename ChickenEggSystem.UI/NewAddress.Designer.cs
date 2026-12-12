@@ -204,6 +204,8 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.LightPink;
+            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(538, 396);
             Controls.Add(btnBack);
             Controls.Add(btnSaveAddress);

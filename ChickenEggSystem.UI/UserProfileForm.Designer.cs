@@ -419,6 +419,8 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.LightPink;
+            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(746, 594);
             Controls.Add(btnOrderHistory);
             Controls.Add(button1);

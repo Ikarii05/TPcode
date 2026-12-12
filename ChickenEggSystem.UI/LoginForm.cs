@@ -15,6 +15,37 @@ namespace ChickenEggSystem.UI
         {
             InitializeComponent();
             AppIcon.Apply(this);
+            ConfigureButtonHover(btnLogin, SystemColors.Control, true);
+            ConfigureButtonHover(btnExit, SystemColors.Control, true);
+            ConfigureButtonHover(btnRegister, Color.Lavender, Color.White);
+        }
+
+        private static void ConfigureButtonHover(
+            Button button,
+            Color originalBackColor,
+            Color hoverBackColor)
+        {
+            button.UseVisualStyleBackColor = false;
+            button.BackColor = originalBackColor;
+            button.MouseEnter += (_, _) => button.BackColor = hoverBackColor;
+            button.MouseLeave += (_, _) => button.BackColor = originalBackColor;
+        }
+
+        private static void ConfigureButtonHover(
+            Button button,
+            Color originalBackColor,
+            bool useVisualStyleBackColor)
+        {
+            button.MouseEnter += (_, _) =>
+            {
+                button.UseVisualStyleBackColor = false;
+                button.BackColor = Color.Lavender;
+            };
+            button.MouseLeave += (_, _) =>
+            {
+                button.BackColor = originalBackColor;
+                button.UseVisualStyleBackColor = useVisualStyleBackColor;
+            };
         }
 
         private void chkShowPassword_CheckedChanged(object sender, EventArgs e)

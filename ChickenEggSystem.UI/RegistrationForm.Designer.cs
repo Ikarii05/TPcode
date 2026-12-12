@@ -402,6 +402,8 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.LightPink;
+            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(561, 688);
             Controls.Add(txtConfirmPassword);
             Controls.Add(label19);

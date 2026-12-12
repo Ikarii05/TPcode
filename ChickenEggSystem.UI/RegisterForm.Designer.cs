@@ -173,6 +173,8 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.LightPink;
+            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(534, 501);
             Controls.Add(lblApprovalNotice);
             Controls.Add(btnBack);
@@ -187,7 +189,6 @@
             Controls.Add(txtFullName);
             Controls.Add(lblFullName);
             Controls.Add(lblTitle);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             Name = "RegisterForm";
             StartPosition = FormStartPosition.CenterScreen;

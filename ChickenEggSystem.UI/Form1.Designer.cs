@@ -79,6 +79,8 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.LightPink;
+            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(800, 450);
             Controls.Add(button1);
             Controls.Add(btnLogout);
@@ -86,7 +88,7 @@
             Controls.Add(btnUserManagement);
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Form1";
+            Text = "Admin Dashboard";
             Load += Form1_Load_1;
             ResumeLayout(false);
         }

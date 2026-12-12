@@ -316,6 +316,7 @@ namespace ChickenEggSystem.UI
                 MinimizeBox = false,
                 MaximizeBox = false,
                 ShowInTaskbar = false,
+                BackColor = Color.LightPink,
                 ClientSize = new Size(310, 175)
             };
 

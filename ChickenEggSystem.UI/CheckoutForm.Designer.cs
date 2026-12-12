@@ -171,7 +171,7 @@
             lblSubTotal.AllowDrop = true;
             lblSubTotal.AutoSize = true;
             lblSubTotal.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblSubTotal.Location = new Point(603, 312);
+            lblSubTotal.Location = new Point(609, 307);
             lblSubTotal.Name = "lblSubTotal";
             lblSubTotal.Size = new Size(146, 21);
             lblSubTotal.TabIndex = 12;
@@ -285,6 +285,8 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.LightPink;
+            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(707, 428);
             Controls.Add(label11);
             Controls.Add(cmbPaymentMethod);
