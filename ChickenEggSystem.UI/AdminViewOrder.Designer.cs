@@ -74,7 +74,7 @@
             lblStatusFilter.AutoSize = true;
             lblStatusFilter.Location = new Point(41, 22);
             lblStatusFilter.Name = "lblStatusFilter";
-            lblStatusFilter.Size = new Size(69, 15);
+            lblStatusFilter.Size = new Size(74, 15);
             lblStatusFilter.TabIndex = 7;
             lblStatusFilter.Text = "Order status:";
             // 
@@ -91,12 +91,14 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.LightPink;
             ClientSize = new Size(1257, 578);
             Controls.Add(cmbStatusFilter);
             Controls.Add(lblStatusFilter);
             Controls.Add(btnClose);
             Controls.Add(lblTitle);
             Controls.Add(dgvOrder);
+            ForeColor = SystemColors.ControlText;
             Name = "AdminViewOrder";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Administrator - View Order";

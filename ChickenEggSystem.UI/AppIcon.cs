@@ -11,6 +11,7 @@ namespace ChickenEggSystem.UI
         public static void Apply(Form form)
         {
             form.Icon = LoginIcon;
+            form.BackColor = Color.LightPink;
         }
     }
 }
