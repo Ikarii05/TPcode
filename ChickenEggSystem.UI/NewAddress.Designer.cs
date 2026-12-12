@@ -226,6 +226,7 @@
             Name = "NewAddress";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "NewAddress";
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

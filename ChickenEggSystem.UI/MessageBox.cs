@@ -105,6 +105,13 @@ namespace ChickenEggSystem.UI
             if (icon != MessageBoxIcon.None)
                 dialog.Controls.Add(iconLabel);
             dialog.Controls.Add(titleBar);
+            AppIcon.ApplyButtonHover(dialog);
+            foreach (Button button in dialogButtons)
+            {
+                button.ForeColor = Color.Black;
+                button.MouseEnter += (_, _) => button.ForeColor = Color.White;
+                button.MouseLeave += (_, _) => button.ForeColor = Color.Black;
+            }
             titleBar.BringToFront();
 
             int defaultButtonIndex = defaultButton switch

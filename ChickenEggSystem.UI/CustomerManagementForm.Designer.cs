@@ -308,6 +308,7 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "CustomerManagementForm";
             ((System.ComponentModel.ISupportInitialize)dgvCustomers).EndInit();
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

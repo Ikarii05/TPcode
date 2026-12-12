@@ -183,6 +183,7 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Administrator - View Order";
             ((System.ComponentModel.ISupportInitialize)dgvOrder).EndInit();
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

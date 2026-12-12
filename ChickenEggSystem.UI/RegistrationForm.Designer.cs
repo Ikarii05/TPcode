@@ -233,11 +233,11 @@
             // 
             txtPhoneNum.Location = new Point(156, 321);
             txtPhoneNum.Margin = new Padding(3, 2, 3, 2);
+            txtPhoneNum.MaxLength = 11;
             txtPhoneNum.Name = "txtPhoneNum";
             txtPhoneNum.Size = new Size(241, 23);
-            txtPhoneNum.MaxLength = 11;
-            txtPhoneNum.KeyPress += NumericTextBox_KeyPress;
             txtPhoneNum.TabIndex = 18;
+            txtPhoneNum.KeyPress += NumericTextBox_KeyPress;
             // 
             // txtEmail
             // 
@@ -299,14 +299,15 @@
             // 
             txtPostalCode.Location = new Point(156, 569);
             txtPostalCode.Margin = new Padding(3, 2, 3, 2);
+            txtPostalCode.MaxLength = 4;
             txtPostalCode.Name = "txtPostalCode";
             txtPostalCode.Size = new Size(241, 23);
-            txtPostalCode.MaxLength = 4;
-            txtPostalCode.KeyPress += NumericTextBox_KeyPress;
             txtPostalCode.TabIndex = 25;
+            txtPostalCode.KeyPress += NumericTextBox_KeyPress;
             // 
             // btnRegister
             // 
+            btnRegister.BackColor = Color.Lavender;
             btnRegister.FlatStyle = FlatStyle.Flat;
             btnRegister.Location = new Point(156, 612);
             btnRegister.Margin = new Padding(3, 2, 3, 2);
@@ -314,7 +315,7 @@
             btnRegister.Size = new Size(207, 28);
             btnRegister.TabIndex = 26;
             btnRegister.Text = "Register";
-            btnRegister.UseVisualStyleBackColor = true;
+            btnRegister.UseVisualStyleBackColor = false;
             btnRegister.Click += btnRegister_Click;
             // 
             // label16
@@ -347,9 +348,9 @@
             // 
             txtPassword.Location = new Point(156, 86);
             txtPassword.Name = "txtPassword";
+            txtPassword.PasswordChar = '*';
             txtPassword.Size = new Size(241, 23);
             txtPassword.TabIndex = 30;
-            txtPassword.PasswordChar = '*';
             // 
             // label17
             // 
@@ -403,7 +404,6 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
-            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(561, 688);
             Controls.Add(txtConfirmPassword);
             Controls.Add(label19);
@@ -441,11 +441,13 @@
             Controls.Add(label3);
             Controls.Add(label2);
             Controls.Add(label1);
+            FormBorderStyle = FormBorderStyle.None;
             Margin = new Padding(3, 2, 3, 2);
             Name = "RegistrationForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Registraion";
+            Text = "Registration";
             Load += RegistrationForm_Load;
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

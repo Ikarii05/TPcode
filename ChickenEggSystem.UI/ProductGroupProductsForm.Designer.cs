@@ -135,6 +135,7 @@
             Text = "Produts";
             Load += ProductGroupProductsForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvProducts).EndInit();
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

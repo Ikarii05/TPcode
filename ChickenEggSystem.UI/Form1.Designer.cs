@@ -90,6 +90,7 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Admin Dashboard";
             Load += Form1_Load_1;
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
         }
 

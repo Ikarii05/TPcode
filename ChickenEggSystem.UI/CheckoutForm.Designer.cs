@@ -317,6 +317,7 @@
             Text = "CheckoutForm";
             Load += CheckoutForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvOrderSummary).EndInit();
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

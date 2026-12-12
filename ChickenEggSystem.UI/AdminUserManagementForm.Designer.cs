@@ -208,6 +208,7 @@
             Text = "Administrator - User Management";
             Load += AdminUserManagementForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvUsers).EndInit();
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

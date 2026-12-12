@@ -144,6 +144,7 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Shopping cart";
             ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

@@ -368,6 +368,7 @@ namespace ChickenEggSystem.UI
             quantityForm.Controls.Add(cancelButton);
             quantityForm.AcceptButton = confirmButton;
             quantityForm.CancelButton = cancelButton;
+            AppIcon.ApplyButtonHover(quantityForm);
 
             return quantityForm.ShowDialog(this) == DialogResult.OK
                 ? decimal.ToInt32(quantityInput.Value)

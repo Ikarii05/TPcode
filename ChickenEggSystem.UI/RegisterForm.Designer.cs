@@ -151,13 +151,14 @@
             // 
             // btnRegister
             // 
+            btnRegister.BackColor = Color.Lavender;
             btnRegister.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnRegister.Location = new Point(12, 368);
             btnRegister.Name = "btnRegister";
             btnRegister.Size = new Size(510, 38);
             btnRegister.TabIndex = 10;
             btnRegister.Text = "REGISTER";
-            btnRegister.UseVisualStyleBackColor = true;
+            btnRegister.UseVisualStyleBackColor = false;
             btnRegister.Click += btnRegister_Click;
             // 
             // lblApprovalNotice
@@ -193,6 +194,7 @@
             Name = "RegisterForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Create New Account";
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

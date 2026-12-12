@@ -150,6 +150,7 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "CHICKEN EGG ORDERING LOGIN";
             Load += LoginForm_Load_1;
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

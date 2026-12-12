@@ -93,6 +93,7 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "OrderHistory";
             ((System.ComponentModel.ISupportInitialize)dgvOrderHistory).EndInit();
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

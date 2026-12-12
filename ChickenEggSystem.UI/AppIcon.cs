@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -20,11 +21,15 @@ namespace ChickenEggSystem.UI
         private static readonly Icon LoginIcon =
             (Icon?)new System.ComponentModel.ComponentResourceManager(typeof(LoginForm))
                 .GetObject("$this.Icon") ?? SystemIcons.Application;
+        private static readonly ConditionalWeakTable<Button, object> HoverConfiguredButtons = new();
+        private static readonly ConditionalWeakTable<Control, object> HoverWatchedControls = new();
 
         public static void Apply(Form form)
         {
             form.Icon = LoginIcon;
             form.BackColor = Color.LightPink;
+            bool preserveSpecialFormColors = form is LoginForm or RegistrationForm or RegisterForm;
+            ApplyButtonHover(form, preserveSpecialFormColors);
 
             if (form.Controls[TitleBarMarker] != null ||
                 form.Controls["panelTitleBar"] != null)
@@ -107,6 +112,7 @@ namespace ChickenEggSystem.UI
             titleBar.Controls.Add(closeButton);
             form.Controls.Add(contentPanel);
             form.Controls.Add(titleBar);
+            ApplyButtonHover(titleBar, preserveSpecialFormColors);
             titleBar.BringToFront();
 
             form.FormBorderStyle = FormBorderStyle.None;
@@ -114,6 +120,84 @@ namespace ChickenEggSystem.UI
                 originalClientSize.Width,
                 originalClientSize.Height + TitleBarHeight);
             UpdateMaximizeButton(form, maximizeButton);
+        }
+
+        public static void ApplyButtonDesignerDefaults(Control control)
+        {
+            bool preserveSpecialFormColors = control is LoginForm or RegistrationForm or RegisterForm;
+            ApplyButtonDesignerDefaults(control, preserveSpecialFormColors);
+        }
+
+        private static void ApplyButtonDesignerDefaults(Control control, bool preserveSpecialFormColors)
+        {
+            if (control is Button button &&
+                button.Name is not "btnMinimizeWindow" and
+                    not "btnMaximizeRestoreWindow" and
+                    not "btnCloseWindow")
+            {
+                bool isLavenderButton = button.BackColor == Color.Lavender;
+                if (!preserveSpecialFormColors)
+                    button.ForeColor = Color.Black;
+                else if (isLavenderButton)
+                    button.ForeColor = Color.Black;
+                else if (button.ForeColor == Color.Black || button.ForeColor == SystemColors.ControlText)
+                    button.ForeColor = Color.White;
+                button.UseVisualStyleBackColor = false;
+            }
+
+            foreach (Control child in control.Controls)
+                ApplyButtonDesignerDefaults(child, preserveSpecialFormColors);
+        }
+
+        public static void ApplyButtonHover(Control control, bool preserveSpecialFormColors = false)
+        {
+            if (control is Button button)
+            {
+                if (!HoverConfiguredButtons.TryGetValue(button, out _))
+                {
+                    Color originalBackColor = button.BackColor;
+                    bool isLavenderButton = originalBackColor == Color.Lavender;
+                    Color originalForeColor = preserveSpecialFormColors
+                        ? isLavenderButton
+                            ? Color.Black
+                            : button.ForeColor == Color.Black || button.ForeColor == SystemColors.ControlText
+                                ? Color.White
+                                : button.ForeColor
+                        : Color.Black;
+                    Color hoverBackColor = isLavenderButton
+                        ? Color.LightPink
+                        : Color.Lavender;
+                    Color hoverForeColor = preserveSpecialFormColors
+                        ? isLavenderButton ? Color.White : Color.Black
+                        : Color.Black;
+                    button.UseVisualStyleBackColor = false;
+                    button.ForeColor = originalForeColor;
+                    button.MouseEnter += (_, _) =>
+                    {
+                        button.BackColor = hoverBackColor;
+                        button.ForeColor = hoverForeColor;
+                    };
+                    button.MouseLeave += (_, _) =>
+                    {
+                        button.BackColor = originalBackColor;
+                        button.ForeColor = originalForeColor;
+                    };
+                    HoverConfiguredButtons.Add(button, new object());
+                }
+            }
+
+            if (!HoverWatchedControls.TryGetValue(control, out _))
+            {
+                HoverWatchedControls.Add(control, new object());
+                control.ControlAdded += (_, e) =>
+                {
+                    if (e.Control != null)
+                        ApplyButtonHover(e.Control, preserveSpecialFormColors);
+                };
+            }
+
+            foreach (Control child in control.Controls)
+                ApplyButtonHover(child, preserveSpecialFormColors);
         }
 
         private static Button CreateTitleBarButton(string text, string accessibleName, int positionFromLeft)

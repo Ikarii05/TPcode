@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ProductDashboardForm));
             lblDashboardTitle = new Label();
             pnlLiveChicken = new Panel();
             lblLiveChicken = new Label();
@@ -59,8 +60,10 @@
             // 
             // pnlLiveChicken
             // 
-            pnlLiveChicken.BackColor = Color.SkyBlue;
-            pnlLiveChicken.BorderStyle = BorderStyle.FixedSingle;
+            pnlLiveChicken.BackColor = Color.Transparent;
+            pnlLiveChicken.BackgroundImage = (Image)resources.GetObject("pnlLiveChicken.BackgroundImage");
+            pnlLiveChicken.BackgroundImageLayout = ImageLayout.Stretch;
+            pnlLiveChicken.BorderStyle = BorderStyle.Fixed3D;
             pnlLiveChicken.Controls.Add(lblLiveChicken);
             pnlLiveChicken.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             pnlLiveChicken.Location = new Point(162, 73);
@@ -74,6 +77,7 @@
             lblLiveChicken.AutoSize = true;
             lblLiveChicken.Dock = DockStyle.Fill;
             lblLiveChicken.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblLiveChicken.ForeColor = Color.Black;
             lblLiveChicken.Location = new Point(0, 0);
             lblLiveChicken.Name = "lblLiveChicken";
             lblLiveChicken.Size = new Size(138, 25);
@@ -82,8 +86,10 @@
             // 
             // pnlDressedChicken
             // 
-            pnlDressedChicken.BackColor = Color.SkyBlue;
-            pnlDressedChicken.BorderStyle = BorderStyle.FixedSingle;
+            pnlDressedChicken.BackColor = Color.Transparent;
+            pnlDressedChicken.BackgroundImage = (Image)resources.GetObject("pnlDressedChicken.BackgroundImage");
+            pnlDressedChicken.BackgroundImageLayout = ImageLayout.Stretch;
+            pnlDressedChicken.BorderStyle = BorderStyle.Fixed3D;
             pnlDressedChicken.Controls.Add(lblDressedChicken);
             pnlDressedChicken.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             pnlDressedChicken.Location = new Point(638, 73);
@@ -105,8 +111,10 @@
             // 
             // pnlEggs
             // 
-            pnlEggs.BackColor = Color.SkyBlue;
-            pnlEggs.BorderStyle = BorderStyle.FixedSingle;
+            pnlEggs.BackColor = Color.Transparent;
+            pnlEggs.BackgroundImage = (Image)resources.GetObject("pnlEggs.BackgroundImage");
+            pnlEggs.BackgroundImageLayout = ImageLayout.Stretch;
+            pnlEggs.BorderStyle = BorderStyle.Fixed3D;
             pnlEggs.Controls.Add(lblEggs);
             pnlEggs.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             pnlEggs.Location = new Point(163, 325);
@@ -128,8 +136,10 @@
             // 
             // pnlHerbs
             // 
-            pnlHerbs.BackColor = Color.SkyBlue;
-            pnlHerbs.BorderStyle = BorderStyle.FixedSingle;
+            pnlHerbs.BackColor = Color.Transparent;
+            pnlHerbs.BackgroundImage = (Image)resources.GetObject("pnlHerbs.BackgroundImage");
+            pnlHerbs.BackgroundImageLayout = ImageLayout.Stretch;
+            pnlHerbs.BorderStyle = BorderStyle.Fixed3D;
             pnlHerbs.Controls.Add(lblHerbs);
             pnlHerbs.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             pnlHerbs.Location = new Point(638, 326);
@@ -173,7 +183,7 @@
             // 
             btnMore.BackColor = Color.Transparent;
             btnMore.FlatAppearance.BorderSize = 0;
-            btnMore.FlatStyle = FlatStyle.Flat;
+            btnMore.FlatStyle = FlatStyle.Popup;
             btnMore.Font = new Font("Segoe UI", 15.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnMore.Location = new Point(997, 12);
             btnMore.Name = "btnMore";
@@ -188,7 +198,6 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
-            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(1084, 661);
             Controls.Add(btnMore);
             Controls.Add(btnCart);
@@ -199,6 +208,7 @@
             Controls.Add(pnlLiveChicken);
             Controls.Add(lblDashboardTitle);
             Cursor = Cursors.Hand;
+            FormBorderStyle = FormBorderStyle.None;
             MinimumSize = new Size(900, 600);
             Name = "ProductDashboardForm";
             StartPosition = FormStartPosition.CenterScreen;

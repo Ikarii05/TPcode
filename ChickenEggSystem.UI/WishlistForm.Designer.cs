@@ -119,6 +119,7 @@
             Text = "WishlistForm";
             Load += WishlistForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvWishlist).EndInit();
+            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }
