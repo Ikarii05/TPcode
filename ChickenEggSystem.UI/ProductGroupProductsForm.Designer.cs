@@ -35,6 +35,7 @@
             btnAddToWishlist = new Button();
             btnAddToCart = new Button();
             btnBuyNow = new Button();
+            cmbSortBy = new ComboBox();
             ((System.ComponentModel.ISupportInitialize)dgvProducts).BeginInit();
             SuspendLayout();
             // 
@@ -116,12 +117,21 @@
             btnBuyNow.UseVisualStyleBackColor = true;
             btnBuyNow.Click += btnBuyNow_Click;
             // 
+            // cmbSortBy
+            // 
+            cmbSortBy.FormattingEnabled = true;
+            cmbSortBy.Location = new Point(289, 66);
+            cmbSortBy.Name = "cmbSortBy";
+            cmbSortBy.Size = new Size(186, 23);
+            cmbSortBy.TabIndex = 7;
+            // 
             // ProductGroupProductsForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
             ClientSize = new Size(1420, 661);
+            Controls.Add(cmbSortBy);
             Controls.Add(btnBuyNow);
             Controls.Add(btnAddToCart);
             Controls.Add(btnAddToWishlist);
@@ -149,5 +159,6 @@
         private Button btnAddToWishlist;
         private Button btnAddToCart;
         private Button btnBuyNow;
+        private ComboBox cmbSortBy;
     }
 }

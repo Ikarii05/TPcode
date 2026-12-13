@@ -953,8 +953,7 @@ namespace ChickenEggSystem.UI
                 "\nMunicipality: " + cmbMunicipality.Text +
                 "\nBarangay: " + txtBarangay.Text +
                 "\nStreet: " + txtStreetName.Text +
-                "\nPostal Code: " + txtPostalCode.Text +
-                "\n\nAdditional registration details saved to:\n" + RegistrationFile,
+                "\nPostal Code: " + txtPostalCode.Text,
                 "Registration Confirmation",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information

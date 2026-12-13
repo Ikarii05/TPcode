@@ -39,6 +39,7 @@
             btnMaximizeRestoreWindow = new Button();
             btnCloseWindow = new Button();
             btnChangeOrderStatus = new Button();
+            lblTotalAmount = new Label();
             ((System.ComponentModel.ISupportInitialize)dgvOrder).BeginInit();
             panelTitleBar.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)titleBarIcon).BeginInit();
@@ -70,9 +71,9 @@
             // 
             // btnClose
             // 
-            btnClose.Location = new Point(1265, 46);
+            btnClose.Location = new Point(41, 580);
             btnClose.Name = "btnClose";
-            btnClose.Size = new Size(143, 38);
+            btnClose.Size = new Size(224, 38);
             btnClose.TabIndex = 6;
             btnClose.Text = "BACK TO DASHBOARD";
             btnClose.UseVisualStyleBackColor = true;
@@ -172,11 +173,21 @@
             btnChangeOrderStatus.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnChangeOrderStatus.Location = new Point(41, 542);
             btnChangeOrderStatus.Name = "btnChangeOrderStatus";
-            btnChangeOrderStatus.Size = new Size(189, 32);
+            btnChangeOrderStatus.Size = new Size(224, 32);
             btnChangeOrderStatus.TabIndex = 10;
             btnChangeOrderStatus.Text = "CHANGE ORDER STATUS";
             btnChangeOrderStatus.UseVisualStyleBackColor = true;
             btnChangeOrderStatus.Click += btnChangeOrderStatus_Click;
+            // 
+            // lblTotalAmount
+            // 
+            lblTotalAmount.AutoSize = true;
+            lblTotalAmount.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblTotalAmount.Location = new Point(1204, 542);
+            lblTotalAmount.Name = "lblTotalAmount";
+            lblTotalAmount.Size = new Size(102, 21);
+            lblTotalAmount.TabIndex = 11;
+            lblTotalAmount.Text = "Total Amount";
             // 
             // AdminViewOrder
             // 
@@ -184,6 +195,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
             ClientSize = new Size(1420, 661);
+            Controls.Add(lblTotalAmount);
             Controls.Add(btnChangeOrderStatus);
             Controls.Add(cmbStatusFilter);
             Controls.Add(lblStatusFilter);
@@ -216,5 +228,6 @@
         private Button btnMaximizeRestoreWindow;
         private Button btnCloseWindow;
         private Button btnChangeOrderStatus;
+        private Label lblTotalAmount;
     }
 }

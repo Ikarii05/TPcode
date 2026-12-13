@@ -125,6 +125,7 @@ namespace ChickenEggSystem.UI
                     ? null
                     : cmbStatusFilter.SelectedItem?.ToString();
                 dgvOrder.DataSource = orderRepository.GetAdminOrders(statusFilter);
+                UpdateTotalAmount();
                 if (dgvOrder.Columns.Contains("OrderID"))
                     dgvOrder.Columns["OrderID"].HeaderText = "Order #";
                 if (dgvOrder.Columns.Contains("DateCreated"))
@@ -143,6 +144,24 @@ namespace ChickenEggSystem.UI
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
+        }
+
+        private void UpdateTotalAmount()
+        {
+            decimal totalAmount = 0m;
+            if (dgvOrder.Columns.Contains("TotalAmount"))
+            {
+                foreach (DataGridViewRow row in dgvOrder.Rows)
+                {
+                    if (!row.IsNewRow && row.Cells["TotalAmount"].Value is object value &&
+                        value != DBNull.Value)
+                    {
+                        totalAmount += Convert.ToDecimal(value);
+                    }
+                }
+            }
+
+            lblTotalAmount.Text = $"Total Amount: ₱{totalAmount:N2}";
         }
 
         private void btnChangeOrderStatus_Click(object? sender, EventArgs e)

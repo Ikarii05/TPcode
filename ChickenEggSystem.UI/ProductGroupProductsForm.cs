@@ -17,6 +17,7 @@ namespace ChickenEggSystem.UI
         private long selectedProductID;
         private string selectedProductName;
         private decimal selectedProductPrice;
+        private DataTable? currentProducts;
         private readonly ProductService productService =
     new ProductService();
         private readonly WishlistRepository wishlistRepository =
@@ -33,6 +34,20 @@ namespace ChickenEggSystem.UI
 
             currentUserID = userID;
             productGroupID = groupID;
+            lstCategories.DrawMode = DrawMode.OwnerDrawVariable;
+            lstCategories.MeasureItem += lstCategories_MeasureItem;
+            lstCategories.DrawItem += lstCategories_DrawItem;
+            cmbSortBy.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbSortBy.Items.AddRange(new object[]
+            {
+                "Name (A to Z)",
+                "Price (Low to High)",
+                "Price (High to Low)",
+                "Stock (Low to High)",
+                "Stock (High to Low)"
+            });
+            cmbSortBy.SelectedIndex = 0;
+            cmbSortBy.SelectedIndexChanged += cmbSortBy_SelectedIndexChanged;
             lstCategories.SelectedIndexChanged += lstCategories_SelectedIndexChanged;
 
             bool herbsUnavailable = productGroupID == 5;
@@ -52,7 +67,7 @@ namespace ChickenEggSystem.UI
             const int margin = 28;
             const int categoryWidth = 250;
             const int columnGap = 8;
-            const int gridTop = 100;
+            const int gridTop = 132;
             const int bottomMargin = 16;
             const int buttonHeight = 40;
             int contentWidth = contentPanel.ClientSize.Width;
@@ -64,10 +79,13 @@ namespace ChickenEggSystem.UI
                 (contentWidth - lblGroupTitle.Width) / 2,
                 12);
             lstCategories.Location = new Point(margin, gridTop);
+            lstCategories.HorizontalScrollbar = false;
             lstCategories.Size = new Size(
                 categoryWidth,
                 Math.Max(120, gridBottom - gridTop));
             dgvProducts.Location = new Point(margin + categoryWidth + columnGap, gridTop);
+            cmbSortBy.Location = new Point(dgvProducts.Left, gridTop - 30);
+            cmbSortBy.Size = new Size(220, 25);
             dgvProducts.Size = new Size(
                 Math.Max(200, contentWidth - dgvProducts.Left - margin),
                 Math.Max(120, gridBottom - gridTop));
@@ -88,6 +106,42 @@ namespace ChickenEggSystem.UI
             btnBuyNow.Size = new Size(200, buttonHeight);
         }
 
+        private void lstCategories_MeasureItem(object? sender, MeasureItemEventArgs e)
+        {
+            if (e.Index < 0 || e.Index >= lstCategories.Items.Count)
+                return;
+
+            string text = Convert.ToString(lstCategories.GetItemText(lstCategories.Items[e.Index])) ?? string.Empty;
+            Size measured = TextRenderer.MeasureText(
+                text,
+                lstCategories.Font,
+                new Size(Math.Max(1, lstCategories.ClientSize.Width - 12), int.MaxValue),
+                TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            e.ItemHeight = Math.Max(lstCategories.Font.Height + 6, measured.Height + 6);
+        }
+
+        private void lstCategories_DrawItem(object? sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0 || e.Index >= lstCategories.Items.Count)
+                return;
+
+            e.DrawBackground();
+            string text = Convert.ToString(lstCategories.GetItemText(lstCategories.Items[e.Index])) ?? string.Empty;
+            Rectangle textBounds = new Rectangle(
+                e.Bounds.Left + 4,
+                e.Bounds.Top + 3,
+                Math.Max(1, e.Bounds.Width - 8),
+                Math.Max(1, e.Bounds.Height - 6));
+            TextRenderer.DrawText(
+                e.Graphics,
+                text,
+                e.Font,
+                textBounds,
+                e.ForeColor,
+                TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            e.DrawFocusRectangle();
+        }
+
         private void LoadGroupData()
         {
             lstCategories.DisplayMember = "CategoryName";
@@ -101,6 +155,7 @@ namespace ChickenEggSystem.UI
             }
             else
             {
+                currentProducts = null;
                 dgvProducts.DataSource = null;
             }
         }
@@ -138,20 +193,51 @@ namespace ChickenEggSystem.UI
                 productGroupID,
                 categoryID);
 
-            if ((productGroupID == 2 || productGroupID == 4) &&
-                products.Rows.Count == 0)
+            if (productGroupID == 2 && products.Rows.Count == 0)
             {
-                dgvProducts.DataSource = productService.GetBreedsByProductCategory(
+                productService.GetBreedsByProductCategory(productGroupID, categoryID);
+                products = productService.GetProductsByCategory(productGroupID, categoryID);
+            }
+            else if (productGroupID == 4 && products.Rows.Count == 0)
+            {
+                currentProducts = productService.GetBreedsByProductCategory(
                     productGroupID,
                     categoryID);
+                ApplyProductSort();
                 ConfigureProductGridColumns();
-                btnAddToWishlist.Enabled = productGroupID != 5;
+                btnAddToWishlist.Enabled = true;
                 return;
             }
 
-            dgvProducts.DataSource = products;
+            currentProducts = products;
+            ApplyProductSort();
             ConfigureProductGridColumns();
             btnAddToWishlist.Enabled = productGroupID != 5;
+        }
+
+        private void cmbSortBy_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            ApplyProductSort();
+        }
+
+        private void ApplyProductSort()
+        {
+            if (currentProducts == null)
+                return;
+
+            string sortExpression = cmbSortBy.SelectedIndex switch
+            {
+                0 when currentProducts.Columns.Contains("ProductName") => "ProductName ASC",
+                0 when currentProducts.Columns.Contains("BreedName") => "BreedName ASC",
+                1 when currentProducts.Columns.Contains("SellingPrice") => "SellingPrice ASC",
+                2 when currentProducts.Columns.Contains("SellingPrice") => "SellingPrice DESC",
+                3 when currentProducts.Columns.Contains("AvailableStock") => "AvailableStock ASC",
+                4 when currentProducts.Columns.Contains("AvailableStock") => "AvailableStock DESC",
+                _ => string.Empty
+            };
+
+            currentProducts.DefaultView.Sort = sortExpression;
+            dgvProducts.DataSource = currentProducts.DefaultView;
         }
 
         private void ConfigureProductGridColumns()
@@ -173,7 +259,7 @@ namespace ChickenEggSystem.UI
                     bool shouldHide = columnName switch
                     {
                         "BreedID" => productGroupID == 2,
-                        "ProductID" => productGroupID == 3 || productGroupID == 4 || productGroupID == 5,
+                        "ProductID" => productGroupID == 2 || productGroupID == 3 || productGroupID == 4 || productGroupID == 5,
                         "CategoryName" => productGroupID == 3 || productGroupID == 5,
                         "InventoryUnit" => productGroupID == 4,
                         "QuantityReserved" or "QuantityOnHand" => productGroupID == 3 || productGroupID == 4 || productGroupID == 5,
@@ -181,6 +267,14 @@ namespace ChickenEggSystem.UI
                     };
                     dgvProducts.Columns[columnName].Visible = !shouldHide;
                 }
+            }
+
+            if (dgvProducts.Columns.Contains("ProductCategory"))
+                dgvProducts.Columns["ProductCategory"].HeaderText = "Category";
+            if (dgvProducts.Columns.Contains("SellingPrice"))
+            {
+                dgvProducts.Columns["SellingPrice"].HeaderText = "Price";
+                dgvProducts.Columns["SellingPrice"].DefaultCellStyle.Format = "₱#,##0.00";
             }
         }
 
