@@ -16,7 +16,39 @@ namespace ChickenEggSystem.UI
         {
             InitializeComponent();
             AppIcon.Apply(this);
+            LayoutDashboardContent();
+            if (Controls["AppFormContent"] is Control contentPanel)
+                contentPanel.SizeChanged += (_, _) => LayoutDashboardContent();
             this.userID = userID;
+        }
+
+        private void LayoutDashboardContent()
+        {
+            if (Controls["AppFormContent"] is not Control contentPanel)
+                return;
+
+            const int cardWidth = 240;
+            const int cardGap = 236;
+            const int cardTop = 73;
+            const int secondRowTop = 325;
+            int cardGroupWidth = cardWidth * 2 + cardGap;
+            int leftColumn = (contentPanel.ClientSize.Width - cardGroupWidth) / 2;
+            int rightColumn = leftColumn + cardWidth + cardGap;
+
+            lblDashboardTitle.Location = new Point(
+                (contentPanel.ClientSize.Width - lblDashboardTitle.Width) / 2,
+                9);
+            pnlLiveChicken.Location = new Point(leftColumn, cardTop);
+            pnlDressedChicken.Location = new Point(rightColumn, cardTop);
+            pnlEggs.Location = new Point(leftColumn, secondRowTop);
+            pnlHerbs.Location = new Point(rightColumn, secondRowTop);
+            btnWishlist.Location = new Point(
+                leftColumn + (cardWidth - btnWishlist.Width) / 2,
+                contentPanel.ClientSize.Height - btnWishlist.Height - 10);
+            btnCart.Location = new Point(
+                rightColumn + (cardWidth - btnCart.Width) / 2,
+                contentPanel.ClientSize.Height - btnCart.Height - 10);
+            btnMore.Location = new Point(contentPanel.ClientSize.Width - btnMore.Width - 20, 12);
         }
 
         private void pnlLiveChicken_Click(object sender, EventArgs e)
@@ -99,6 +131,7 @@ namespace ChickenEggSystem.UI
                 {
                     using OrderHistory orderHistoryForm = new OrderHistory(userID);
                     orderHistoryForm.ShowDialog(this);
+                    reopenUserProfile = true;
                 }
             }
             while (reopenUserProfile);

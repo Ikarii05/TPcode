@@ -145,6 +145,7 @@
             // 
             // btnBackUserProfile
             // 
+            btnBackUserProfile.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnBackUserProfile.Location = new Point(26, 553);
             btnBackUserProfile.Margin = new Padding(3, 2, 3, 2);
             btnBackUserProfile.Name = "btnBackUserProfile";
@@ -173,10 +174,11 @@
             // 
             // btnEdit
             // 
+            btnEdit.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnEdit.Location = new Point(601, 402);
             btnEdit.Margin = new Padding(3, 2, 3, 2);
             btnEdit.Name = "btnEdit";
-            btnEdit.Size = new Size(90, 25);
+            btnEdit.Size = new Size(90, 36);
             btnEdit.TabIndex = 20;
             btnEdit.Text = "Edit";
             btnEdit.UseVisualStyleBackColor = true;
@@ -387,9 +389,10 @@
             // 
             // btnNewAddress
             // 
+            btnNewAddress.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnNewAddress.Location = new Point(26, 402);
             btnNewAddress.Name = "btnNewAddress";
-            btnNewAddress.Size = new Size(149, 25);
+            btnNewAddress.Size = new Size(149, 36);
             btnNewAddress.TabIndex = 44;
             btnNewAddress.Text = "Change address";
             btnNewAddress.UseVisualStyleBackColor = true;
@@ -397,9 +400,10 @@
             // 
             // button1
             // 
+            button1.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             button1.Location = new Point(601, 553);
             button1.Name = "button1";
-            button1.Size = new Size(90, 23);
+            button1.Size = new Size(96, 30);
             button1.TabIndex = 45;
             button1.Text = "Logout";
             button1.UseVisualStyleBackColor = true;
@@ -407,9 +411,10 @@
             // 
             // btnOrderHistory
             // 
+            btnOrderHistory.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnOrderHistory.Location = new Point(290, 557);
             btnOrderHistory.Name = "btnOrderHistory";
-            btnOrderHistory.Size = new Size(131, 23);
+            btnOrderHistory.Size = new Size(180, 35);
             btnOrderHistory.TabIndex = 46;
             btnOrderHistory.Text = "View Order History";
             btnOrderHistory.UseVisualStyleBackColor = true;
@@ -420,8 +425,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
-            FormBorderStyle = FormBorderStyle.None;
-            ClientSize = new Size(746, 594);
+            ClientSize = new Size(1420, 661);
             Controls.Add(btnOrderHistory);
             Controls.Add(button1);
             Controls.Add(btnNewAddress);
@@ -459,14 +463,14 @@
             Controls.Add(label2);
             Controls.Add(label1);
             Controls.Add(panel1);
+            FormBorderStyle = FormBorderStyle.None;
             Margin = new Padding(3, 2, 3, 2);
             Name = "UserProfileForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "UserProfileForm";
+            Text = "User Profile";
             Load += UserProfileForm_Load_1;
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
-            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

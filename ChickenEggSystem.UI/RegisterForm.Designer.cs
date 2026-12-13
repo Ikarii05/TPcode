@@ -176,7 +176,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
             FormBorderStyle = FormBorderStyle.None;
-            ClientSize = new Size(534, 501);
+            ClientSize = new Size(1420, 661);
             Controls.Add(lblApprovalNotice);
             Controls.Add(btnBack);
             Controls.Add(btnRegister);
@@ -194,7 +194,7 @@
             Name = "RegisterForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Create New Account";
-            AppIcon.ApplyButtonDesignerDefaults(this);
+            AppIcon.StandardizeFormLayout(this, new Size(534, 501));
             ResumeLayout(false);
             PerformLayout();
         }

@@ -83,7 +83,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
             FormBorderStyle = FormBorderStyle.None;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(1420, 661);
             Controls.Add(btnBack);
             Controls.Add(label2);
             Controls.Add(dgvOrderHistory);
@@ -93,7 +93,7 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "OrderHistory";
             ((System.ComponentModel.ISupportInitialize)dgvOrderHistory).EndInit();
-            AppIcon.ApplyButtonDesignerDefaults(this);
+            AppIcon.StandardizeFormLayout(this, new Size(800, 450));
             ResumeLayout(false);
             PerformLayout();
         }

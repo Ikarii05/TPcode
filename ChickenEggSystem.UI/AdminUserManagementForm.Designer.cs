@@ -189,7 +189,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
             FormBorderStyle = FormBorderStyle.None;
-            ClientSize = new Size(1084, 611);
+            ClientSize = new Size(1420, 661);
             Controls.Add(btnClose);
             Controls.Add(btnDeactivate);
             Controls.Add(btnActivate);
@@ -208,7 +208,7 @@
             Text = "Administrator - User Management";
             Load += AdminUserManagementForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvUsers).EndInit();
-            AppIcon.ApplyButtonDesignerDefaults(this);
+            AppIcon.StandardizeFormLayout(this, new Size(1084, 611));
             ResumeLayout(false);
             PerformLayout();
         }

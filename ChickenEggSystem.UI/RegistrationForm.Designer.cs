@@ -404,7 +404,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
-            ClientSize = new Size(561, 688);
+            ClientSize = new Size(1420, 661);
             Controls.Add(txtConfirmPassword);
             Controls.Add(label19);
             Controls.Add(label18);
@@ -447,7 +447,6 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Registration";
             Load += RegistrationForm_Load;
-            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

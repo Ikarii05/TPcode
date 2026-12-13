@@ -44,7 +44,7 @@
             label1.AutoSize = true;
             label1.BackColor = Color.Transparent;
             label1.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.Location = new Point(26, 142);
+            label1.Location = new Point(493, 178);
             label1.Name = "label1";
             label1.Size = new Size(83, 21);
             label1.TabIndex = 1;
@@ -55,7 +55,7 @@
             label2.AutoSize = true;
             label2.BackColor = Color.Transparent;
             label2.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label2.Location = new Point(26, 233);
+            label2.Location = new Point(493, 269);
             label2.Name = "label2";
             label2.Size = new Size(79, 21);
             label2.TabIndex = 2;
@@ -64,7 +64,7 @@
             // txtUsername
             // 
             txtUsername.Font = new Font("Segoe UI", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtUsername.Location = new Point(34, 171);
+            txtUsername.Location = new Point(501, 207);
             txtUsername.Name = "txtUsername";
             txtUsername.Size = new Size(425, 33);
             txtUsername.TabIndex = 3;
@@ -72,7 +72,7 @@
             // txtPassword
             // 
             txtPassword.Font = new Font("Segoe UI", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtPassword.Location = new Point(34, 263);
+            txtPassword.Location = new Point(501, 299);
             txtPassword.Name = "txtPassword";
             txtPassword.Size = new Size(425, 33);
             txtPassword.TabIndex = 4;
@@ -81,7 +81,7 @@
             // btnLogin
             // 
             btnLogin.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnLogin.Location = new Point(61, 365);
+            btnLogin.Location = new Point(528, 401);
             btnLogin.Name = "btnLogin";
             btnLogin.Size = new Size(177, 38);
             btnLogin.TabIndex = 5;
@@ -92,7 +92,7 @@
             // btnExit
             // 
             btnExit.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnExit.Location = new Point(244, 365);
+            btnExit.Location = new Point(711, 401);
             btnExit.Name = "btnExit";
             btnExit.Size = new Size(172, 38);
             btnExit.TabIndex = 6;
@@ -105,7 +105,7 @@
             chkShowPassword.AutoSize = true;
             chkShowPassword.BackColor = Color.Transparent;
             chkShowPassword.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            chkShowPassword.Location = new Point(34, 299);
+            chkShowPassword.Location = new Point(501, 335);
             chkShowPassword.Name = "chkShowPassword";
             chkShowPassword.Size = new Size(109, 19);
             chkShowPassword.TabIndex = 7;
@@ -118,7 +118,7 @@
             btnRegister.BackColor = Color.Lavender;
             btnRegister.FlatStyle = FlatStyle.Flat;
             btnRegister.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnRegister.Location = new Point(156, 415);
+            btnRegister.Location = new Point(623, 451);
             btnRegister.Name = "btnRegister";
             btnRegister.Size = new Size(180, 40);
             btnRegister.TabIndex = 8;
@@ -133,7 +133,7 @@
             BackColor = Color.LightPink;
             BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
             BackgroundImageLayout = ImageLayout.Stretch;
-            ClientSize = new Size(500, 502);
+            ClientSize = new Size(1420, 661);
             Controls.Add(btnRegister);
             Controls.Add(chkShowPassword);
             Controls.Add(btnExit);
@@ -150,7 +150,6 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "CHICKEN EGG ORDERING LOGIN";
             Load += LoginForm_Load_1;
-            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

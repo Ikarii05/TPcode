@@ -37,9 +37,9 @@
             // btnUserManagement
             // 
             btnUserManagement.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnUserManagement.Location = new Point(54, 19);
+            btnUserManagement.Location = new Point(458, 95);
             btnUserManagement.Name = "btnUserManagement";
-            btnUserManagement.Size = new Size(180, 45);
+            btnUserManagement.Size = new Size(527, 45);
             btnUserManagement.TabIndex = 0;
             btnUserManagement.Text = "USER MANAGEMENT";
             btnUserManagement.UseVisualStyleBackColor = true;
@@ -47,7 +47,7 @@
             // 
             // btnLogout
             // 
-            btnLogout.Location = new Point(536, 21);
+            btnLogout.Location = new Point(1228, 12);
             btnLogout.Name = "btnLogout";
             btnLogout.Size = new Size(180, 45);
             btnLogout.TabIndex = 1;
@@ -57,9 +57,9 @@
             // 
             // btnAddGibletsStock
             // 
-            btnAddGibletsStock.Location = new Point(54, 82);
+            btnAddGibletsStock.Location = new Point(458, 378);
             btnAddGibletsStock.Name = "btnAddGibletsStock";
-            btnAddGibletsStock.Size = new Size(240, 45);
+            btnAddGibletsStock.Size = new Size(527, 45);
             btnAddGibletsStock.TabIndex = 1;
             btnAddGibletsStock.Text = "SET DRESSED CHICKEN STOCK TO 20";
             btnAddGibletsStock.UseVisualStyleBackColor = true;
@@ -67,11 +67,12 @@
             // 
             // button1
             // 
-            button1.Location = new Point(536, 82);
+            button1.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            button1.Location = new Point(458, 231);
             button1.Name = "button1";
-            button1.Size = new Size(180, 45);
+            button1.Size = new Size(527, 45);
             button1.TabIndex = 2;
-            button1.Text = "VIEW ORDER";
+            button1.Text = "ORDER";
             button1.UseVisualStyleBackColor = true;
             button1.Click += btnViewOrder_Click;
             // 
@@ -80,17 +81,16 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
-            FormBorderStyle = FormBorderStyle.None;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(1420, 661);
             Controls.Add(button1);
             Controls.Add(btnLogout);
             Controls.Add(btnAddGibletsStock);
             Controls.Add(btnUserManagement);
+            FormBorderStyle = FormBorderStyle.None;
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Admin Dashboard";
             Load += Form1_Load_1;
-            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
         }
 

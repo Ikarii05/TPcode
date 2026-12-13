@@ -51,9 +51,10 @@
             // 
             // lstCategories
             // 
+            lstCategories.BackColor = Color.Lavender;
             lstCategories.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lstCategories.FormattingEnabled = true;
-            lstCategories.Location = new Point(30, 100);
+            lstCategories.Location = new Point(19, 66);
             lstCategories.Name = "lstCategories";
             lstCategories.Size = new Size(250, 466);
             lstCategories.TabIndex = 1;
@@ -64,7 +65,7 @@
             dgvProducts.AllowUserToDeleteRows = false;
             dgvProducts.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvProducts.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvProducts.Location = new Point(286, 100);
+            dgvProducts.Location = new Point(275, 66);
             dgvProducts.MultiSelect = false;
             dgvProducts.Name = "dgvProducts";
             dgvProducts.ReadOnly = true;
@@ -76,8 +77,8 @@
             // btnBack
             // 
             btnBack.Cursor = Cursors.Hand;
-            btnBack.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnBack.Location = new Point(30, 593);
+            btnBack.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnBack.Location = new Point(19, 559);
             btnBack.Name = "btnBack";
             btnBack.Size = new Size(200, 40);
             btnBack.TabIndex = 3;
@@ -87,7 +88,7 @@
             // 
             // btnAddToWishlist
             // 
-            btnAddToWishlist.Location = new Point(408, 593);
+            btnAddToWishlist.Location = new Point(397, 559);
             btnAddToWishlist.Name = "btnAddToWishlist";
             btnAddToWishlist.Size = new Size(200, 40);
             btnAddToWishlist.TabIndex = 4;
@@ -97,7 +98,7 @@
             // 
             // btnAddToCart
             // 
-            btnAddToCart.Location = new Point(688, 593);
+            btnAddToCart.Location = new Point(677, 559);
             btnAddToCart.Name = "btnAddToCart";
             btnAddToCart.Size = new Size(200, 40);
             btnAddToCart.TabIndex = 5;
@@ -107,7 +108,7 @@
             // 
             // btnBuyNow
             // 
-            btnBuyNow.Location = new Point(1190, 593);
+            btnBuyNow.Location = new Point(1179, 559);
             btnBuyNow.Name = "btnBuyNow";
             btnBuyNow.Size = new Size(200, 40);
             btnBuyNow.TabIndex = 6;
@@ -120,7 +121,6 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
-            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(1420, 661);
             Controls.Add(btnBuyNow);
             Controls.Add(btnAddToCart);
@@ -129,13 +129,13 @@
             Controls.Add(dgvProducts);
             Controls.Add(lstCategories);
             Controls.Add(lblGroupTitle);
+            FormBorderStyle = FormBorderStyle.None;
             MinimumSize = new Size(900, 600);
             Name = "ProductGroupProductsForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Produts";
             Load += ProductGroupProductsForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvProducts).EndInit();
-            AppIcon.ApplyButtonDesignerDefaults(this);
             ResumeLayout(false);
             PerformLayout();
         }

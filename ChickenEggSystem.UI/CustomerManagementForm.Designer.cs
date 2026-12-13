@@ -280,7 +280,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
             FormBorderStyle = FormBorderStyle.None;
-            ClientSize = new Size(884, 661);
+            ClientSize = new Size(1420, 661);
             Controls.Add(dgvCustomers);
             Controls.Add(btnSearch);
             Controls.Add(txtSearch);
@@ -308,7 +308,7 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "CustomerManagementForm";
             ((System.ComponentModel.ISupportInitialize)dgvCustomers).EndInit();
-            AppIcon.ApplyButtonDesignerDefaults(this);
+            AppIcon.StandardizeFormLayout(this, new Size(884, 661));
             ResumeLayout(false);
             PerformLayout();
         }

@@ -49,6 +49,7 @@
             // 
             // lblDashboardTitle
             // 
+            lblDashboardTitle.Anchor = AnchorStyles.Top;
             lblDashboardTitle.AutoSize = true;
             lblDashboardTitle.Font = new Font("Segoe UI", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblDashboardTitle.Location = new Point(398, 9);
@@ -60,6 +61,7 @@
             // 
             // pnlLiveChicken
             // 
+            pnlLiveChicken.Anchor = AnchorStyles.Top;
             pnlLiveChicken.BackColor = Color.Transparent;
             pnlLiveChicken.BackgroundImage = (Image)resources.GetObject("pnlLiveChicken.BackgroundImage");
             pnlLiveChicken.BackgroundImageLayout = ImageLayout.Stretch;
@@ -86,6 +88,7 @@
             // 
             // pnlDressedChicken
             // 
+            pnlDressedChicken.Anchor = AnchorStyles.Top;
             pnlDressedChicken.BackColor = Color.Transparent;
             pnlDressedChicken.BackgroundImage = (Image)resources.GetObject("pnlDressedChicken.BackgroundImage");
             pnlDressedChicken.BackgroundImageLayout = ImageLayout.Stretch;
@@ -111,6 +114,7 @@
             // 
             // pnlEggs
             // 
+            pnlEggs.Anchor = AnchorStyles.Top;
             pnlEggs.BackColor = Color.Transparent;
             pnlEggs.BackgroundImage = (Image)resources.GetObject("pnlEggs.BackgroundImage");
             pnlEggs.BackgroundImageLayout = ImageLayout.Stretch;
@@ -136,6 +140,7 @@
             // 
             // pnlHerbs
             // 
+            pnlHerbs.Anchor = AnchorStyles.Top;
             pnlHerbs.BackColor = Color.Transparent;
             pnlHerbs.BackgroundImage = (Image)resources.GetObject("pnlHerbs.BackgroundImage");
             pnlHerbs.BackgroundImageLayout = ImageLayout.Stretch;
@@ -161,6 +166,7 @@
             // 
             // btnWishlist
             // 
+            btnWishlist.Anchor = AnchorStyles.Top;
             btnWishlist.Location = new Point(224, 575);
             btnWishlist.Name = "btnWishlist";
             btnWishlist.Size = new Size(119, 40);
@@ -171,6 +177,7 @@
             // 
             // btnCart
             // 
+            btnCart.Anchor = AnchorStyles.Top;
             btnCart.Location = new Point(707, 575);
             btnCart.Name = "btnCart";
             btnCart.Size = new Size(113, 40);
@@ -181,6 +188,7 @@
             // 
             // btnMore
             // 
+            btnMore.Anchor = AnchorStyles.Top;
             btnMore.BackColor = Color.Transparent;
             btnMore.FlatAppearance.BorderSize = 0;
             btnMore.FlatStyle = FlatStyle.Popup;
@@ -198,7 +206,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
-            ClientSize = new Size(1084, 661);
+            ClientSize = new Size(1420, 661);
             Controls.Add(btnMore);
             Controls.Add(btnCart);
             Controls.Add(btnWishlist);

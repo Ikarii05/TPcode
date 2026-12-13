@@ -106,7 +106,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
             FormBorderStyle = FormBorderStyle.None;
-            ClientSize = new Size(907, 314);
+            ClientSize = new Size(1420, 661);
             Controls.Add(btnRemoveWishlist);
             Controls.Add(btnAddToCart);
             Controls.Add(btnBack);
@@ -119,7 +119,7 @@
             Text = "WishlistForm";
             Load += WishlistForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvWishlist).EndInit();
-            AppIcon.ApplyButtonDesignerDefaults(this);
+            AppIcon.StandardizeFormLayout(this, new Size(907, 314));
             ResumeLayout(false);
             PerformLayout();
         }

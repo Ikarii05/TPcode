@@ -23,7 +23,43 @@ namespace ChickenEggSystem.UI
             dgvCart.ReadOnly = true;
             dgvCart.AllowUserToAddRows = false;
             dgvCart.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvCart.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            LayoutCartContents();
+            if (Controls["AppFormContent"] is Control contentPanel)
+                contentPanel.SizeChanged += (_, _) => LayoutCartContents();
             LoadCart();
+        }
+
+        private void LayoutCartContents()
+        {
+            if (Controls["AppFormContent"] is not Control contentPanel)
+                return;
+
+            const int margin = 60;
+            const int actionButtonWidth = 210;
+            const int actionButtonHeight = 44;
+            int contentWidth = contentPanel.ClientSize.Width;
+            int contentHeight = contentPanel.ClientSize.Height;
+            int gridTop = 66;
+            int gridBottomMargin = 170;
+            int gridHeight = Math.Max(180, contentHeight - gridTop - gridBottomMargin);
+
+            label1.Location = new Point((contentWidth - label1.Width) / 2, 14);
+            dgvCart.Location = new Point(margin, gridTop);
+            dgvCart.Size = new Size(contentWidth - margin * 2, gridHeight);
+
+            int subtotalTop = dgvCart.Bottom + 16;
+            label2.Location = new Point(margin + 36, subtotalTop);
+            label3.Location = new Point(contentWidth - margin - label3.Width, subtotalTop);
+            label4.Location = new Point(label3.Left - label4.Width - 10, subtotalTop);
+
+            int buttonTop = contentHeight - actionButtonHeight - 24;
+            btnBack.Size = new Size(actionButtonWidth, actionButtonHeight);
+            btnRemove.Size = new Size(actionButtonWidth, actionButtonHeight);
+            button2.Size = new Size(actionButtonWidth, actionButtonHeight);
+            btnBack.Location = new Point(contentWidth / 6 - actionButtonWidth / 2, buttonTop);
+            btnRemove.Location = new Point(contentWidth / 2 - actionButtonWidth / 2, buttonTop);
+            button2.Location = new Point(contentWidth * 5 / 6 - actionButtonWidth / 2, buttonTop);
         }
 
         private void LoadCart()

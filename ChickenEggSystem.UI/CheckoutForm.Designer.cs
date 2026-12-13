@@ -287,7 +287,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
             FormBorderStyle = FormBorderStyle.None;
-            ClientSize = new Size(707, 428);
+            ClientSize = new Size(1420, 661);
             Controls.Add(label11);
             Controls.Add(cmbPaymentMethod);
             Controls.Add(button2);
@@ -317,7 +317,7 @@
             Text = "CheckoutForm";
             Load += CheckoutForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvOrderSummary).EndInit();
-            AppIcon.ApplyButtonDesignerDefaults(this);
+            AppIcon.StandardizeFormLayout(this, new Size(707, 428));
             ResumeLayout(false);
             PerformLayout();
         }

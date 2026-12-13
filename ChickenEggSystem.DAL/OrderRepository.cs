@@ -45,6 +45,28 @@ namespace ChickenEggSystem.DAL
             return orders;
         }
 
+        public bool UpdateOrderStatus(long orderID, string status)
+        {
+            if (orderID <= 0)
+                throw new ArgumentOutOfRangeException(nameof(orderID));
+
+            if (status is not ("Pending" or "For Delivery" or "Delivered"))
+                throw new ArgumentException("The selected order status is not supported.", nameof(status));
+
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+            EnsureOrderTables(connection);
+
+            using SqlCommand command = new SqlCommand(
+                @"UPDATE dbo.CustomerOrders
+                  SET OrderStatus = @OrderStatus
+                  WHERE OrderID = @OrderID;",
+                connection);
+            command.Parameters.AddWithValue("@OrderStatus", status);
+            command.Parameters.AddWithValue("@OrderID", orderID);
+            return command.ExecuteNonQuery() == 1;
+        }
+
         public System.Data.DataTable GetOrderHistory(int userID)
         {
             using SqlConnection connection = DatabaseConnection.GetConnection();

@@ -206,7 +206,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
             FormBorderStyle = FormBorderStyle.None;
-            ClientSize = new Size(538, 396);
+            ClientSize = new Size(1420, 661);
             Controls.Add(btnBack);
             Controls.Add(btnSaveAddress);
             Controls.Add(txtPostalCode);
@@ -226,7 +226,7 @@
             Name = "NewAddress";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "NewAddress";
-            AppIcon.ApplyButtonDesignerDefaults(this);
+            AppIcon.StandardizeFormLayout(this, new Size(538, 396));
             ResumeLayout(false);
             PerformLayout();
         }

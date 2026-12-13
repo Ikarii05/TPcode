@@ -27,6 +27,9 @@ namespace ChickenEggSystem.UI
         {
             InitializeComponent();
             AppIcon.Apply(this);
+            LayoutProductGroupContents();
+            if (Controls["AppFormContent"] is Control contentPanel)
+                contentPanel.SizeChanged += (_, _) => LayoutProductGroupContents();
 
             currentUserID = userID;
             productGroupID = groupID;
@@ -40,6 +43,51 @@ namespace ChickenEggSystem.UI
                 (herbsUnavailable ? " (UNAVAILABLE TO CUSTOMERS)" : "");
             LoadGroupData();
         }
+
+        private void LayoutProductGroupContents()
+        {
+            if (Controls["AppFormContent"] is not Control contentPanel)
+                return;
+
+            const int margin = 28;
+            const int categoryWidth = 250;
+            const int columnGap = 8;
+            const int gridTop = 100;
+            const int bottomMargin = 16;
+            const int buttonHeight = 40;
+            int contentWidth = contentPanel.ClientSize.Width;
+            int contentHeight = contentPanel.ClientSize.Height;
+            int buttonTop = contentHeight - buttonHeight - bottomMargin;
+            int gridBottom = buttonTop - 24;
+
+            lblGroupTitle.Location = new Point(
+                (contentWidth - lblGroupTitle.Width) / 2,
+                12);
+            lstCategories.Location = new Point(margin, gridTop);
+            lstCategories.Size = new Size(
+                categoryWidth,
+                Math.Max(120, gridBottom - gridTop));
+            dgvProducts.Location = new Point(margin + categoryWidth + columnGap, gridTop);
+            dgvProducts.Size = new Size(
+                Math.Max(200, contentWidth - dgvProducts.Left - margin),
+                Math.Max(120, gridBottom - gridTop));
+
+            btnBack.Location = new Point(margin, buttonTop);
+            btnBack.Size = new Size(200, buttonHeight);
+            btnAddToWishlist.Location = new Point(
+                contentWidth / 3 - btnAddToWishlist.Width / 2,
+                buttonTop);
+            btnAddToWishlist.Size = new Size(200, buttonHeight);
+            btnAddToCart.Location = new Point(
+                contentWidth * 2 / 3 - btnAddToCart.Width / 2,
+                buttonTop);
+            btnAddToCart.Size = new Size(200, buttonHeight);
+            btnBuyNow.Location = new Point(
+                contentWidth - margin - btnBuyNow.Width,
+                buttonTop);
+            btnBuyNow.Size = new Size(200, buttonHeight);
+        }
+
         private void LoadGroupData()
         {
             lstCategories.DisplayMember = "CategoryName";

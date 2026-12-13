@@ -13,6 +13,7 @@ namespace ChickenEggSystem.UI
     {
         private readonly int userID;
         private readonly UserService userService = new UserService();
+        private readonly Dictionary<Control, Rectangle> originalProfileBounds = new();
         private bool isEditing = false;
 
         public bool OpenNewAddressRequested { get; private set; }
@@ -24,6 +25,73 @@ namespace ChickenEggSystem.UI
             AppIcon.Apply(this);
             this.userID = userID;
             SetFieldsEditable(false);
+            if (Controls["AppFormContent"] is Control contentPanel)
+            {
+                foreach (Control control in contentPanel.Controls)
+                    originalProfileBounds.Add(control, control.Bounds);
+
+                LayoutProfileContents();
+                contentPanel.SizeChanged += (_, _) => LayoutProfileContents();
+            }
+        }
+
+        private void LayoutProfileContents()
+        {
+            if (Controls["AppFormContent"] is not Control contentPanel ||
+                originalProfileBounds.Count == 0)
+            {
+                return;
+            }
+
+            const int horizontalMargin = 48;
+            const int columnGap = 110;
+            const int leftColumnStart = 26;
+            const int rightColumnStart = 444;
+            int contentWidth = contentPanel.ClientSize.Width;
+            int contentHeight = contentPanel.ClientSize.Height;
+            int layoutWidth = Math.Min(1120, contentWidth - horizontalMargin * 2);
+            int columnWidth = (layoutWidth - columnGap) / 2;
+            int layoutLeft = (contentWidth - layoutWidth) / 2;
+
+            Rectangle originalBounds = Rectangle.Empty;
+            foreach (Rectangle bounds in originalProfileBounds.Values)
+                originalBounds = originalBounds.IsEmpty ? bounds : Rectangle.Union(originalBounds, bounds);
+            int verticalOffset = Math.Max(0,
+                (contentHeight - originalBounds.Height) / 2 - originalBounds.Top);
+
+            foreach (KeyValuePair<Control, Rectangle> entry in originalProfileBounds)
+            {
+                Control control = entry.Key;
+                Rectangle original = entry.Value;
+                bool isRightColumn = original.Left >= 350;
+                int columnStart = isRightColumn
+                    ? layoutLeft + columnWidth + columnGap
+                    : layoutLeft;
+                int referenceStart = isRightColumn ? rightColumnStart : leftColumnStart;
+                int left = columnStart + original.Left - referenceStart;
+                int top = original.Top + verticalOffset;
+                int width = original.Width;
+
+                if (control == panel1)
+                {
+                    left = layoutLeft;
+                    width = layoutWidth;
+                }
+                else if (control is TextBox or ComboBox)
+                {
+                    width = Math.Max(120, columnWidth - (original.Left - referenceStart) - 8);
+                }
+
+                control.Bounds = new Rectangle(left, top, width, original.Height);
+            }
+
+            btnBackUserProfile.Location = new Point(layoutLeft, btnBackUserProfile.Top);
+            btnOrderHistory.Location = new Point(
+                layoutLeft + (layoutWidth - btnOrderHistory.Width) / 2,
+                btnOrderHistory.Top);
+            button1.Location = new Point(
+                layoutLeft + layoutWidth - button1.Width,
+                button1.Top);
         }
 
         private void lblFirstNameUserProfile_Click(object sender, EventArgs e)

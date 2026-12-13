@@ -34,13 +34,7 @@ namespace ChickenEggSystem.UI
             dgvOrderHistory.AllowUserToDeleteRows = false;
             dgvOrderHistory.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvOrderHistory.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvOrderHistory.BackgroundColor = Color.PaleVioletRed;
-            dgvOrderHistory.DefaultCellStyle.BackColor = Color.LavenderBlush;
-            dgvOrderHistory.DefaultCellStyle.SelectionBackColor = Color.DeepPink;
-            dgvOrderHistory.DefaultCellStyle.SelectionForeColor = Color.White;
-            dgvOrderHistory.ColumnHeadersDefaultCellStyle.BackColor = Color.HotPink;
-            dgvOrderHistory.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
-            dgvOrderHistory.EnableHeadersVisualStyles = false;
+            AppIcon.ApplyLavenderDataGridViewStyle(dgvOrderHistory);
             btnBack.Click += btnBack_Click;
         }
 

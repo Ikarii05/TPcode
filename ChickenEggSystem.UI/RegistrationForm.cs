@@ -751,6 +751,7 @@ namespace ChickenEggSystem.UI
         public RegistrationForm()
         {
             InitializeComponent();
+            AppIcon.StandardizeFormLayout(this, new Size(561, 688));
             AppIcon.Apply(this);
 
             // Build each region's full municipality list from its provinces

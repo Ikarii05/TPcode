@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
@@ -142,6 +143,176 @@ namespace ChickenEggSystem.UI
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
+        }
+
+        private void btnChangeOrderStatus_Click(object? sender, EventArgs e)
+        {
+            if (dgvOrder.CurrentRow == null || !dgvOrder.Columns.Contains("OrderID"))
+            {
+                MessageBox.Show(
+                    "Select an order before changing its status.",
+                    "No Order Selected",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            long orderID;
+            try
+            {
+                orderID = Convert.ToInt64(dgvOrder.CurrentRow.Cells["OrderID"].Value);
+            }
+            catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
+            {
+                MessageBox.Show(
+                    "The selected order has an invalid order number.",
+                    "Invalid Order",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
+
+            DataGridViewRow selectedOrder = dgvOrder.CurrentRow;
+            string currentStatus = GetOrderCellText(selectedOrder, "OrderStatus");
+            string orderDetails = BuildSelectedOrderDetails(orderID, selectedOrder, currentStatus);
+            string? newStatus = ChooseOrderStatus(currentStatus, orderDetails);
+            if (newStatus == null || newStatus == currentStatus)
+                return;
+
+            try
+            {
+                if (!orderRepository.UpdateOrderStatus(orderID, newStatus))
+                {
+                    MessageBox.Show(
+                        "The selected order could not be found. Refresh the list and try again.",
+                        "Order Not Found",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    LoadOrders();
+                    return;
+                }
+
+                LoadOrders();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not update the order status: " + ex.Message,
+                    "Order Status Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private static string BuildSelectedOrderDetails(
+            long orderID,
+            DataGridViewRow order,
+            string currentStatus)
+        {
+            string address = string.Join(", ", new[]
+            {
+                GetOrderCellText(order, "Street"),
+                GetOrderCellText(order, "Barangay"),
+                GetOrderCellText(order, "Municipality"),
+                GetOrderCellText(order, "Province"),
+                GetOrderCellText(order, "PostalCode")
+            }.Where(value => !string.IsNullOrWhiteSpace(value)));
+
+            string dateCreated = GetOrderCellText(order, "DateCreated");
+            if (DateTime.TryParse(dateCreated, out DateTime parsedDate))
+                dateCreated = parsedDate.ToString("g");
+
+            return $"Order #: {orderID}\r\n" +
+                $"Recipient: {GetOrderCellText(order, "RecipientName")}\r\n" +
+                $"Contact: {GetOrderCellText(order, "ContactNumber")}\r\n" +
+                $"Address: {address}\r\n" +
+                $"Date: {dateCreated}    Payment: {GetOrderCellText(order, "PaymentMethod")}\r\n" +
+                $"Subtotal: {FormatOrderAmount(order, "Subtotal")}    Delivery: {FormatOrderAmount(order, "DeliveryFee")}    Total: {FormatOrderAmount(order, "TotalAmount")}\r\n" +
+                $"Current status: {currentStatus}";
+        }
+
+        private static string GetOrderCellText(DataGridViewRow order, string columnName)
+        {
+            if (!order.DataGridView.Columns.Contains(columnName))
+                return string.Empty;
+
+            object? value = order.Cells[columnName].Value;
+            return value == null || value == DBNull.Value
+                ? string.Empty
+                : Convert.ToString(value) ?? string.Empty;
+        }
+
+        private static string FormatOrderAmount(DataGridViewRow order, string columnName)
+        {
+            string value = GetOrderCellText(order, columnName);
+            return decimal.TryParse(value, out decimal amount)
+                ? amount.ToString("C2")
+                : value;
+        }
+
+        private string? ChooseOrderStatus(string currentStatus, string orderDetails)
+        {
+            using Form statusDialog = new Form
+            {
+                Text = "Change Order Status",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                ClientSize = new Size(520, 300),
+                MinimizeBox = false,
+                MaximizeBox = false,
+                ShowInTaskbar = false,
+                BackColor = Color.LightPink
+            };
+
+            Label details = new Label
+            {
+                AutoSize = false,
+                Location = new Point(18, 14),
+                Size = new Size(484, 172),
+                Text = orderDetails
+            };
+            Label prompt = new Label
+            {
+                AutoSize = true,
+                Location = new Point(18, 194),
+                Text = "Select the new status for this order:"
+            };
+            ComboBox statusChoice = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Location = new Point(18, 220),
+                Size = new Size(484, 28)
+            };
+            statusChoice.Items.AddRange(new object[] { "Pending", "For Delivery", "Delivered" });
+            int currentIndex = statusChoice.Items.IndexOf(currentStatus);
+            statusChoice.SelectedIndex = currentIndex >= 0 ? currentIndex : 0;
+
+            Button saveButton = new Button
+            {
+                DialogResult = DialogResult.OK,
+                Location = new Point(312, 258),
+                Size = new Size(90, 30),
+                Text = "Save"
+            };
+            Button cancelButton = new Button
+            {
+                DialogResult = DialogResult.Cancel,
+                Location = new Point(412, 258),
+                Size = new Size(90, 30),
+                Text = "Cancel"
+            };
+
+            statusDialog.Controls.Add(details);
+            statusDialog.Controls.Add(prompt);
+            statusDialog.Controls.Add(statusChoice);
+            statusDialog.Controls.Add(saveButton);
+            statusDialog.Controls.Add(cancelButton);
+            statusDialog.AcceptButton = saveButton;
+            statusDialog.CancelButton = cancelButton;
+
+            return statusDialog.ShowDialog(this) == DialogResult.OK
+                ? statusChoice.SelectedItem?.ToString()
+                : null;
         }
 
         private void btnClose_Click(object sender, EventArgs e)

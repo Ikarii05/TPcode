@@ -18,6 +18,7 @@ namespace ChickenEggSystem.UI
         {
             this.userID = userID;
             InitializeForm();
+            AppIcon.StandardizeFormLayout(this, ClientSize);
             AppIcon.Apply(this);
             LoadOrderHistory();
         }
@@ -27,7 +28,7 @@ namespace ChickenEggSystem.UI
             Text = "My Order History";
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(900, 450);
-            Size = new Size(1100, 600);
+            ClientSize = new Size(1100, 600);
 
             lblTitle.Text = "MY ORDER HISTORY";
             lblTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);

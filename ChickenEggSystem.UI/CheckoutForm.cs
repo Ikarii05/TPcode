@@ -43,21 +43,8 @@ namespace ChickenEggSystem.UI
         private void ConfigureDeliveryAddressLayout()
         {
             label6.Text = "Delivery address:";
-            foreach (Control control in Controls)
-            {
-                if (control != txtDeliveryAddress && control.Location.Y >= 139)
-                {
-                    control.Location = new Point(
-                        control.Location.X,
-                        control.Location.Y + 41);
-                }
-            }
-
-            txtDeliveryAddress.Location = new Point(166, 115);
-            txtDeliveryAddress.Size = new Size(490, 55);
             txtDeliveryAddress.Multiline = true;
             txtDeliveryAddress.ScrollBars = ScrollBars.Vertical;
-            ClientSize = new Size(ClientSize.Width, ClientSize.Height + 41);
         }
 
         private bool LoadCustomerInformation()

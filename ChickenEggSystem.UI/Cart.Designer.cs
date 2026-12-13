@@ -129,7 +129,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
             FormBorderStyle = FormBorderStyle.None;
-            ClientSize = new Size(700, 494);
+            ClientSize = new Size(1420, 661);
             Controls.Add(label4);
             Controls.Add(label3);
             Controls.Add(label2);
@@ -144,7 +144,7 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Shopping cart";
             ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();
-            AppIcon.ApplyButtonDesignerDefaults(this);
+            AppIcon.StandardizeFormLayout(this, new Size(700, 494));
             ResumeLayout(false);
             PerformLayout();
         }

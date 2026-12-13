@@ -16,10 +16,64 @@ namespace ChickenEggSystem.UI
         {
             InitializeComponent();
             AppIcon.Apply(this);
+            LayoutUserManagement();
+            if (Controls["AppFormContent"] is Control contentPanel)
+                contentPanel.SizeChanged += (_, _) => LayoutUserManagement();
 
             loggedInUserID = userID;
             loggedInRole = role;
         }
+
+        private void LayoutUserManagement()
+        {
+            if (Controls["AppFormContent"] is not Control contentPanel)
+                return;
+
+            int contentWidth = contentPanel.ClientSize.Width;
+            int contentHeight = contentPanel.ClientSize.Height;
+            const int horizontalMargin = 44;
+            const int controlGap = 12;
+            const int buttonHeight = 36;
+
+            lblTitle.Location = new Point((contentWidth - lblTitle.Width) / 2, 10);
+
+            cmbApprovalFilter.Size = new Size(200, cmbApprovalFilter.Height);
+            btnRefresh.Size = new Size(135, buttonHeight);
+            int filterGroupWidth = lblFilter.Width + controlGap + cmbApprovalFilter.Width + controlGap + btnRefresh.Width;
+            int filterLeft = (contentWidth - filterGroupWidth) / 2;
+            lblFilter.Location = new Point(filterLeft, 48);
+            cmbApprovalFilter.Location = new Point(lblFilter.Right + controlGap, 44);
+            btnRefresh.Location = new Point(cmbApprovalFilter.Right + controlGap, 44);
+
+            dgvUsers.Location = new Point(horizontalMargin, 84);
+            dgvUsers.Size = new Size(contentWidth - horizontalMargin * 2, Math.Max(180, contentHeight - 250));
+            dgvUsers.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            AppIcon.ApplyLavenderDataGridViewStyle(dgvUsers);
+
+            int firstRowWidth = lblRole.Width + controlGap + 160 + controlGap + 160 + controlGap + 130 + controlGap + 130;
+            int firstRowLeft = (contentWidth - firstRowWidth) / 2;
+            int firstRowTop = contentHeight - 112;
+            lblRole.Location = new Point(firstRowLeft, firstRowTop + (buttonHeight - lblRole.Height) / 2);
+            cmbRole.Size = new Size(160, buttonHeight);
+            cmbRole.Location = new Point(lblRole.Right + controlGap, firstRowTop);
+            btnAssignRole.Size = new Size(160, buttonHeight);
+            btnAssignRole.Location = new Point(cmbRole.Right + controlGap, firstRowTop);
+            btnApprove.Size = new Size(130, buttonHeight);
+            btnApprove.Location = new Point(btnAssignRole.Right + controlGap, firstRowTop);
+            btnReject.Size = new Size(130, buttonHeight);
+            btnReject.Location = new Point(btnApprove.Right + controlGap, firstRowTop);
+
+            int secondRowWidth = 160 + controlGap + 160 + controlGap + 230;
+            int secondRowLeft = (contentWidth - secondRowWidth) / 2;
+            int secondRowTop = contentHeight - 66;
+            btnActivate.Size = new Size(160, buttonHeight);
+            btnActivate.Location = new Point(secondRowLeft, secondRowTop);
+            btnDeactivate.Size = new Size(160, buttonHeight);
+            btnDeactivate.Location = new Point(btnActivate.Right + controlGap, secondRowTop);
+            btnClose.Size = new Size(230, buttonHeight);
+            btnClose.Location = new Point(btnDeactivate.Right + controlGap, secondRowTop);
+        }
+
         private readonly UserService userService = new UserService();
         private void LoadUsers()
         {
