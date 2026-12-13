@@ -47,9 +47,10 @@
             // 
             // btnLogout
             // 
-            btnLogout.Location = new Point(1228, 12);
+            btnLogout.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnLogout.Location = new Point(458, 479);
             btnLogout.Name = "btnLogout";
-            btnLogout.Size = new Size(180, 45);
+            btnLogout.Size = new Size(527, 45);
             btnLogout.TabIndex = 1;
             btnLogout.Text = "LOGOUT";
             btnLogout.UseVisualStyleBackColor = true;
@@ -57,6 +58,7 @@
             // 
             // btnAddGibletsStock
             // 
+            btnAddGibletsStock.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnAddGibletsStock.Location = new Point(458, 378);
             btnAddGibletsStock.Name = "btnAddGibletsStock";
             btnAddGibletsStock.Size = new Size(527, 45);

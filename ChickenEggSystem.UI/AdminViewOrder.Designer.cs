@@ -50,6 +50,7 @@
             dgvOrder.AllowUserToAddRows = false;
             dgvOrder.AllowUserToDeleteRows = false;
             dgvOrder.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvOrder.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
             dgvOrder.BackgroundColor = Color.Lavender;
             dgvOrder.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvOrder.Location = new Point(41, 99);

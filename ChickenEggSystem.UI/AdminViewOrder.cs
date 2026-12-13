@@ -133,15 +133,41 @@ namespace ChickenEggSystem.UI
                     dgvOrder.Columns["DateCreated"].HeaderText = "Order Date";
                     dgvOrder.Columns["DateCreated"].DefaultCellStyle.Format = "g";
                 }
+                if (dgvOrder.Columns.Contains("OrderStatus"))
+                    dgvOrder.Columns["OrderStatus"].HeaderText = "Order Status";
+                if (dgvOrder.Columns.Contains("PaymentMethod"))
+                    dgvOrder.Columns["PaymentMethod"].HeaderText = "Payment Method";
+                if (dgvOrder.Columns.Contains("ContactNumber"))
+                    dgvOrder.Columns["ContactNumber"].HeaderText = "Contact Number";
                 if (dgvOrder.Columns.Contains("DateDelivered"))
                 {
                     dgvOrder.Columns["DateDelivered"].HeaderText = "Delivered At";
                     dgvOrder.Columns["DateDelivered"].DefaultCellStyle.Format = "g";
                 }
                 if (dgvOrder.Columns.Contains("DeliveryAddress"))
+                {
                     dgvOrder.Columns["DeliveryAddress"].HeaderText = "Address";
+                    dgvOrder.Columns["DeliveryAddress"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                    dgvOrder.Columns["DeliveryAddress"].FillWeight = 180;
+                }
+                if (dgvOrder.Columns.Contains("RecipientName"))
+                {
+                    dgvOrder.Columns["RecipientName"].HeaderText = "Recipient Name";
+                    dgvOrder.Columns["RecipientName"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                    dgvOrder.Columns["RecipientName"].FillWeight = 140;
+                }
                 if (dgvOrder.Columns.Contains("OrderedProducts"))
+                {
                     dgvOrder.Columns["OrderedProducts"].HeaderText = "Ordered Products";
+                    dgvOrder.Columns["OrderedProducts"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                    dgvOrder.Columns["OrderedProducts"].FillWeight = 180;
+                }
+                if (dgvOrder.Columns.Contains("ItemPrices"))
+                {
+                    dgvOrder.Columns["ItemPrices"].HeaderText = "Item Prices";
+                    dgvOrder.Columns["ItemPrices"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                    dgvOrder.Columns["ItemPrices"].FillWeight = 180;
+                }
                 foreach (string columnName in new[] { "Subtotal", "DeliveryFee", "TotalAmount" })
                 {
                     if (dgvOrder.Columns.Contains(columnName))

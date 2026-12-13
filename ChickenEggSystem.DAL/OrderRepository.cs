@@ -20,15 +20,23 @@ namespace ChickenEggSystem.DAL
                     O.PaymentMethod,
                     O.RecipientName,
                     O.ContactNumber,
-                    CONCAT_WS(', ', NULLIF(O.Street, ''), NULLIF(O.Barangay, ''),
+                    CONCAT_WS(NCHAR(13) + NCHAR(10), NULLIF(O.Street, ''), NULLIF(O.Barangay, ''),
                         NULLIF(O.Municipality, ''), NULLIF(O.Province, ''), NULLIF(O.PostalCode, '')) AS DeliveryAddress,
                     ISNULL((
                         SELECT STRING_AGG(
-                            CAST(CONCAT(OI.ProductName, ' (', CONVERT(NVARCHAR(30), OI.Quantity), ' ', OI.SalesUnit, ')') AS NVARCHAR(MAX)),
-                            ', ') WITHIN GROUP (ORDER BY OI.ProductName)
+                            CAST(CONCAT(OI.ProductName, ' (', FORMAT(OI.Quantity, '0.##'), ' ', OI.SalesUnit, ')') AS NVARCHAR(MAX)),
+                            NCHAR(13) + NCHAR(10)) WITHIN GROUP (ORDER BY OI.ProductName)
                         FROM dbo.CustomerOrderItems AS OI
                         WHERE OI.OrderID = O.OrderID
                     ), '') AS OrderedProducts,
+                    ISNULL((
+                        SELECT STRING_AGG(
+                            CAST(CONCAT(OI.ProductName, N': PHP ',
+                                CONVERT(NVARCHAR(30), CAST(OI.UnitPrice AS DECIMAL(18, 2)))) AS NVARCHAR(MAX)),
+                            NCHAR(13) + NCHAR(10)) WITHIN GROUP (ORDER BY OI.ProductName)
+                        FROM dbo.CustomerOrderItems AS OI
+                        WHERE OI.OrderID = O.OrderID
+                    ), '') AS ItemPrices,
                     O.Subtotal,
                     O.DeliveryFee,
                     O.TotalAmount,
@@ -91,7 +99,7 @@ namespace ChickenEggSystem.DAL
                     O.PaymentMethod,
                     O.RecipientName,
                     O.ContactNumber,
-                    CONCAT_WS(', ', NULLIF(O.Street, ''), NULLIF(O.Barangay, ''),
+                    CONCAT_WS(NCHAR(13) + NCHAR(10), NULLIF(O.Street, ''), NULLIF(O.Barangay, ''),
                         NULLIF(O.Municipality, ''), NULLIF(O.Province, ''), NULLIF(O.PostalCode, '')) AS Address,
                     ISNULL((
                         SELECT STRING_AGG(

@@ -20,6 +20,45 @@ namespace ChickenEggSystem.UI
             InitializeComponent();
             AppIcon.Apply(this);
             currentUserId = userId;
+            dgvWishlist.ReadOnly = true;
+            dgvWishlist.AllowUserToAddRows = false;
+            dgvWishlist.AllowUserToDeleteRows = false;
+            dgvWishlist.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvWishlist.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            LayoutWishlistContents();
+            if (Controls["AppFormContent"] is Control contentPanel)
+                contentPanel.SizeChanged += (_, _) => LayoutWishlistContents();
+        }
+
+        private void LayoutWishlistContents()
+        {
+            if (Controls["AppFormContent"] is not Control contentPanel)
+                return;
+
+            const int horizontalMargin = 40;
+            const int gridTop = 90;
+            const int buttonWidth = 153;
+            const int buttonHeight = 38;
+            const int buttonGap = 20;
+            int contentWidth = contentPanel.ClientSize.Width;
+            int contentHeight = contentPanel.ClientSize.Height;
+            int buttonTop = contentHeight - buttonHeight - 24;
+
+            label1.Location = new Point((contentWidth - label1.Width) / 2, 14);
+            label2.Location = new Point((contentWidth - label2.Width) / 2, 43);
+            dgvWishlist.Location = new Point(horizontalMargin, gridTop);
+            dgvWishlist.Size = new Size(
+                Math.Max(200, contentWidth - horizontalMargin * 2),
+                Math.Max(140, buttonTop - gridTop - 20));
+
+            int buttonGroupWidth = buttonWidth * 3 + buttonGap * 2;
+            int buttonLeft = (contentWidth - buttonGroupWidth) / 2;
+            btnAddToCart.Size = new Size(buttonWidth, buttonHeight);
+            btnRemoveWishlist.Size = new Size(buttonWidth, buttonHeight);
+            btnBack.Size = new Size(buttonWidth, buttonHeight);
+            btnAddToCart.Location = new Point(buttonLeft, buttonTop);
+            btnRemoveWishlist.Location = new Point(buttonLeft + buttonWidth + buttonGap, buttonTop);
+            btnBack.Location = new Point(buttonLeft + (buttonWidth + buttonGap) * 2, buttonTop);
         }
 
         private void WishlistForm_Load(object sender, EventArgs e)
@@ -49,12 +88,22 @@ namespace ChickenEggSystem.UI
                         DataTable dt = new DataTable();
                         adapter.Fill(dt);
                         dgvWishlist.DataSource = dt;
+                        dgvWishlist.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+
+                        if (dgvWishlist.Columns.Contains("ProductDescription"))
+                        {
+                            DataGridViewColumn descriptionColumn = dgvWishlist.Columns["ProductDescription"];
+                            descriptionColumn.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                            descriptionColumn.FillWeight = 220;
+                            descriptionColumn.MinimumWidth = 200;
+                        }
 
                         foreach (string columnName in new[]
                         {
                             "CustomerID",
                             "WishlistID",
-                            "QuantityReserved"
+                            "QuantityReserved",
+                            "QuantityOnHand"
                         })
                         {
                             DataGridViewColumn? column = dgvWishlist.Columns[columnName];

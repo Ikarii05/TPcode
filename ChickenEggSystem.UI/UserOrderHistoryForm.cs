@@ -44,6 +44,8 @@ namespace ChickenEggSystem.UI
             dgvOrderHistory.AllowUserToDeleteRows = false;
             dgvOrderHistory.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvOrderHistory.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            dgvOrderHistory.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            dgvOrderHistory.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvOrderHistory.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
             btnBack.Text = "Back to Profile";
@@ -65,9 +67,28 @@ namespace ChickenEggSystem.UI
                 if (dgvOrderHistory.Columns.Contains("OrderID"))
                     dgvOrderHistory.Columns["OrderID"].HeaderText = "Order #";
                 if (dgvOrderHistory.Columns.Contains("DateCreated"))
+                {
+                    dgvOrderHistory.Columns["DateCreated"].HeaderText = "Order Date";
                     dgvOrderHistory.Columns["DateCreated"].DefaultCellStyle.Format = "g";
+                }
+                if (dgvOrderHistory.Columns.Contains("OrderStatus"))
+                    dgvOrderHistory.Columns["OrderStatus"].HeaderText = "Order Status";
+                if (dgvOrderHistory.Columns.Contains("PaymentMethod"))
+                    dgvOrderHistory.Columns["PaymentMethod"].HeaderText = "Payment Method";
+                if (dgvOrderHistory.Columns.Contains("ContactNumber"))
+                    dgvOrderHistory.Columns["ContactNumber"].HeaderText = "Contact Number";
                 if (dgvOrderHistory.Columns.Contains("Address"))
+                {
                     dgvOrderHistory.Columns["Address"].HeaderText = "Address";
+                    dgvOrderHistory.Columns["Address"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                    dgvOrderHistory.Columns["Address"].FillWeight = 180;
+                }
+                if (dgvOrderHistory.Columns.Contains("RecipientName"))
+                {
+                    dgvOrderHistory.Columns["RecipientName"].HeaderText = "Recipient Name";
+                    dgvOrderHistory.Columns["RecipientName"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                    dgvOrderHistory.Columns["RecipientName"].FillWeight = 140;
+                }
                 if (dgvOrderHistory.Columns.Contains("OrderedProducts"))
                 {
                     dgvOrderHistory.Columns["OrderedProducts"].HeaderText = "Ordered Products";

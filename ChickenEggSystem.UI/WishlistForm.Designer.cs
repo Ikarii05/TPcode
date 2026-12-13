@@ -69,7 +69,7 @@
             // 
             // btnBack
             // 
-            btnBack.Location = new Point(717, 139);
+            btnBack.Location = new Point(717, 252);
             btnBack.Margin = new Padding(3, 2, 3, 2);
             btnBack.Name = "btnBack";
             btnBack.Size = new Size(153, 34);
@@ -91,7 +91,7 @@
             // 
             // btnRemoveWishlist
             // 
-            btnRemoveWishlist.Location = new Point(717, 252);
+            btnRemoveWishlist.Location = new Point(717, 110);
             btnRemoveWishlist.Margin = new Padding(3, 2, 3, 2);
             btnRemoveWishlist.Name = "btnRemoveWishlist";
             btnRemoveWishlist.Size = new Size(153, 34);
@@ -105,7 +105,6 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
-            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(1420, 661);
             Controls.Add(btnRemoveWishlist);
             Controls.Add(btnAddToCart);
@@ -113,13 +112,13 @@
             Controls.Add(dgvWishlist);
             Controls.Add(label2);
             Controls.Add(label1);
+            FormBorderStyle = FormBorderStyle.None;
             Margin = new Padding(3, 2, 3, 2);
             Name = "WishlistForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "WishlistForm";
             Load += WishlistForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvWishlist).EndInit();
-            AppIcon.StandardizeFormLayout(this, new Size(907, 314));
             ResumeLayout(false);
             PerformLayout();
         }
