@@ -29,6 +29,7 @@ namespace ChickenEggSystem.UI
             btnAddStock.Click += btnAddStock_Click;
             btnSetPrice.Click += btnSetPrice_Click;
             btnAddProduct.Click += btnAddProduct_Click;
+            btnEditProductDetails.Click += btnEditProductDetails_Click;
             btnRemoveProduct.Click += btnRemoveProduct_Click;
             BACK.Click += (_, _) => Close();
 
@@ -47,7 +48,7 @@ namespace ChickenEggSystem.UI
             const int horizontalMargin = 40;
             const int filterTop = 24;
             const int gridTop = 76;
-            const int buttonWidth = 190;
+            const int maxButtonWidth = 190;
             const int buttonHeight = 40;
             const int buttonGap = 14;
             int contentWidth = contentPanel.ClientSize.Width;
@@ -56,7 +57,10 @@ namespace ChickenEggSystem.UI
             cmbProductCategory.Size = new Size(260, cmbProductCategory.Height);
             cmbProductCategory.Location = new Point(horizontalMargin, filterTop);
 
-            int buttonCount = 5;
+            int buttonCount = 6;
+            int buttonWidth = Math.Max(110, Math.Min(
+                maxButtonWidth,
+                (contentWidth - horizontalMargin * 2 - (buttonCount - 1) * buttonGap) / buttonCount));
             int buttonGroupWidth = buttonCount * buttonWidth + (buttonCount - 1) * buttonGap;
             int buttonLeft = Math.Max(horizontalMargin, (contentWidth - buttonGroupWidth) / 2);
             int buttonTop = contentHeight - buttonHeight - 24;
@@ -65,7 +69,15 @@ namespace ChickenEggSystem.UI
                 Math.Max(200, contentWidth - horizontalMargin * 2),
                 Math.Max(140, buttonTop - gridTop - 20));
 
-            Button[] actionButtons = { btnAddStock, btnSetPrice, btnAddProduct, btnRemoveProduct, BACK };
+            Button[] actionButtons =
+            {
+                btnAddStock,
+                btnSetPrice,
+                btnEditProductDetails,
+                btnAddProduct,
+                btnRemoveProduct,
+                BACK
+            };
             for (int i = 0; i < actionButtons.Length; i++)
             {
                 actionButtons[i].Size = new Size(buttonWidth, buttonHeight);
@@ -110,8 +122,11 @@ namespace ChickenEggSystem.UI
                     : null;
                 dtgridProducts.DataSource = productService.GetProductStockItems(categoryID);
 
-                if (dtgridProducts.Columns.Contains("ProductID"))
-                    dtgridProducts.Columns["ProductID"].Visible = false;
+                foreach (string columnName in new[] { "ProductID" })
+                {
+                    if (dtgridProducts.Columns.Contains(columnName))
+                        dtgridProducts.Columns[columnName].Visible = false;
+                }
                 SetHeader("ProductCode", "Product Code");
                 SetHeader("ProductName", "Product Name");
                 SetHeader("GroupName", "Product Group");
@@ -187,6 +202,53 @@ namespace ChickenEggSystem.UI
             }
         }
 
+        private void btnEditProductDetails_Click(object? sender, EventArgs e)
+        {
+            if (!TryGetSelectedProductID(out long productID))
+                return;
+
+            DataGridViewRow selectedRow = dtgridProducts.CurrentRow!;
+            if (!dtgridProducts.Columns.Contains("CategoryName") ||
+                !dtgridProducts.Columns.Contains("SalesUnit"))
+            {
+                MessageBox.Show(
+                    "The selected product details are unavailable. Reload the product list and try again.",
+                    "Product Details",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                using Form dialog = CreateEditProductDialog(selectedRow);
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+
+                ComboBox category = (ComboBox)dialog.Controls["ProductCategoryInput"]!;
+                ComboBox unit = (ComboBox)dialog.Controls["ProductUnitInput"]!;
+                TextBox code = (TextBox)dialog.Controls["ProductCodeInput"]!;
+                TextBox name = (TextBox)dialog.Controls["ProductNameInput"]!;
+                TextBox description = (TextBox)dialog.Controls["ProductDescriptionInput"]!;
+
+                if (category.SelectedValue is not int categoryID || unit.SelectedValue is not int unitID)
+                    throw new InvalidOperationException("Select a product category and unit.");
+
+                if (!productService.UpdateProductDetails(
+                    productID, categoryID, code.Text, name.Text, description.Text, unitID))
+                {
+                    throw new InvalidOperationException("The selected product is no longer active.");
+                }
+
+                LoadProducts();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not update product details: " + ex.Message, "Edit Product Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void btnSetPrice_Click(object? sender, EventArgs e)
         {
             if (!TryGetSelectedProductID(out long productID))
@@ -238,6 +300,73 @@ namespace ChickenEggSystem.UI
                 MessageBox.Show("Could not add the product: " + ex.Message, "Add Product Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private Form CreateEditProductDialog(DataGridViewRow productRow)
+        {
+            Form dialog = new Form
+            {
+                Text = "Edit Product Details",
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                ShowInTaskbar = false,
+                BackColor = Color.LightPink,
+                ClientSize = new Size(520, 400)
+            };
+
+            DataTable categories = productService.GetProductStockCategories();
+            DataTable units = productService.GetProductUnits();
+            AddDialogLabel(dialog, "Category:", 20, 20);
+            AddDialogLabel(dialog, "Product code:", 20, 66);
+            AddDialogLabel(dialog, "Product name:", 20, 112);
+            AddDialogLabel(dialog, "Description:", 20, 158);
+            AddDialogLabel(dialog, "Unit:", 20, 222);
+
+            ComboBox categoryInput = new ComboBox
+            {
+                Name = "ProductCategoryInput", DropDownStyle = ComboBoxStyle.DropDownList,
+                Location = new Point(160, 18), Size = new Size(335, 28),
+                DataSource = categories, DisplayMember = "CategoryName", ValueMember = "CategoryID"
+            };
+            TextBox codeInput = new TextBox
+            {
+                Name = "ProductCodeInput", Location = new Point(160, 64), Size = new Size(335, 28),
+                Text = Convert.ToString(productRow.Cells["ProductCode"].Value) ?? string.Empty
+            };
+            TextBox nameInput = new TextBox
+            {
+                Name = "ProductNameInput", Location = new Point(160, 110), Size = new Size(335, 28),
+                Text = Convert.ToString(productRow.Cells["ProductName"].Value) ?? string.Empty
+            };
+            TextBox descriptionInput = new TextBox
+            {
+                Name = "ProductDescriptionInput", Location = new Point(160, 156), Size = new Size(335, 56),
+                Multiline = true,
+                Text = Convert.ToString(productRow.Cells["ProductDescription"].Value) ?? string.Empty
+            };
+            ComboBox unitInput = new ComboBox
+            {
+                Name = "ProductUnitInput", DropDownStyle = ComboBoxStyle.DropDownList,
+                Location = new Point(160, 220), Size = new Size(335, 28),
+                DataSource = units, DisplayMember = "UnitName", ValueMember = "UnitID"
+            };
+            string currentCategory = Convert.ToString(productRow.Cells["CategoryName"].Value) ?? string.Empty;
+            string currentUnit = Convert.ToString(productRow.Cells["SalesUnit"].Value) ?? string.Empty;
+
+            Button saveButton = new Button { Text = "Save Changes", DialogResult = DialogResult.OK, Location = new Point(270, 340), Size = new Size(115, 36) };
+            Button cancelButton = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(390, 340), Size = new Size(105, 36) };
+            dialog.Controls.AddRange(new Control[] { categoryInput, codeInput, nameInput, descriptionInput, unitInput, saveButton, cancelButton });
+            dialog.Load += (_, _) =>
+            {
+                categoryInput.SelectedIndex = categoryInput.FindStringExact(currentCategory);
+                unitInput.SelectedIndex = unitInput.FindStringExact(currentUnit);
+            };
+            dialog.AcceptButton = saveButton;
+            dialog.CancelButton = cancelButton;
+            AppIcon.ApplyButtonHover(dialog);
+            return dialog;
         }
 
         private Form CreateAddProductDialog()

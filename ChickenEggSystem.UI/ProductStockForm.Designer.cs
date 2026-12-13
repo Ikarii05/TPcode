@@ -34,6 +34,7 @@
             BACK = new Button();
             btnAddStock = new Button();
             btnSetPrice = new Button();
+            btnEditProductDetails = new Button();
             btnRemoveProduct = new Button();
             btnAddProduct = new Button();
             ((System.ComponentModel.ISupportInitialize)dtgridProducts).BeginInit();
@@ -85,6 +86,15 @@
             btnSetPrice.Text = "SET PRICE";
             btnSetPrice.UseVisualStyleBackColor = true;
             // 
+            // btnEditProductDetails
+            // 
+            btnEditProductDetails.Location = new Point(622, 528);
+            btnEditProductDetails.Name = "btnEditProductDetails";
+            btnEditProductDetails.Size = new Size(235, 38);
+            btnEditProductDetails.TabIndex = 5;
+            btnEditProductDetails.Text = "EDIT DETAILS";
+            btnEditProductDetails.UseVisualStyleBackColor = true;
+            // 
             // btnRemoveProduct
             // 
             btnRemoveProduct.Location = new Point(887, 528);
@@ -108,9 +118,10 @@
             AutoScaleDimensions = new SizeF(9F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
-            ClientSize = new Size(1805, 871);
+            ClientSize = new Size(1420, 661);
             Controls.Add(btnAddProduct);
             Controls.Add(btnRemoveProduct);
+            Controls.Add(btnEditProductDetails);
             Controls.Add(btnSetPrice);
             Controls.Add(btnAddStock);
             Controls.Add(BACK);
@@ -138,5 +149,6 @@
         private Button btnSetPrice;
         private Button btnRemoveProduct;
         private Button btnAddProduct;
+        private Button btnEditProductDetails;
     }
 }

@@ -85,6 +85,16 @@ namespace ChickenEggSystem.BLL
         public bool UpdateProductPrice(long productID, decimal price) =>
             productRepository.UpdateProductPrice(productID, price);
 
+        public bool UpdateProductDetails(
+            long productID,
+            int categoryID,
+            string productCode,
+            string productName,
+            string description,
+            int unitID) =>
+            productRepository.UpdateProductDetails(
+                productID, categoryID, productCode, productName, description, unitID);
+
         public void CreateProduct(
             int categoryID,
             string productCode,

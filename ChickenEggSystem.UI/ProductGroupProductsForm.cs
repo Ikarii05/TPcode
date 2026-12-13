@@ -50,12 +50,10 @@ namespace ChickenEggSystem.UI
             cmbSortBy.SelectedIndexChanged += cmbSortBy_SelectedIndexChanged;
             dgvProducts.DataBindingComplete += dgvProducts_DataBindingComplete;
 
-            bool herbsUnavailable = productGroupID == 5;
             btnAddToWishlist.Enabled = true;
-            btnAddToCart.Enabled = !herbsUnavailable;
-            btnBuyNow.Enabled = !herbsUnavailable;
-            lblGroupTitle.Text = groupName.ToUpper() + " PRODUCTS" +
-                (herbsUnavailable ? " (UNAVAILABLE TO CUSTOMERS)" : "");
+            btnAddToCart.Enabled = true;
+            btnBuyNow.Enabled = true;
+            lblGroupTitle.Text = groupName.ToUpper() + " PRODUCTS";
             LoadGroupData();
             lstCategories.SelectedIndexChanged += lstCategories_SelectedIndexChanged;
         }
@@ -292,21 +290,6 @@ namespace ChickenEggSystem.UI
                 : DataGridViewAutoSizeRowsMode.AllCells;
         }
 
-        private bool EnsureProductAvailableForCustomers()
-        {
-            if (productGroupID != 5)
-            {
-                return true;
-            }
-
-            MessageBox.Show(
-                "Herb products are currently unavailable to customers.",
-                "Products Unavailable",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-            return false;
-        }
-
         private bool GetSelectedProduct()
         {
             if (dgvProducts.CurrentRow == null)
@@ -371,9 +354,6 @@ namespace ChickenEggSystem.UI
 
         private void btnAddToCart_Click(object sender, EventArgs e)
         {
-            if (!EnsureProductAvailableForCustomers())
-                return;
-
             if (!GetSelectedProduct())
                 return;
 
@@ -413,9 +393,6 @@ namespace ChickenEggSystem.UI
 
         private void btnBuyNow_Click(object sender, EventArgs e)
         {
-            if (!EnsureProductAvailableForCustomers())
-                return;
-
             if (!GetSelectedProduct())
                 return;
 

@@ -582,14 +582,23 @@ namespace ChickenEggSystem.DAL
         public DataTable GetProductStockCategories()
         {
             const string query = @"
-                SELECT DISTINCT PC.CategoryID, PC.CategoryName
+                SELECT PC.CategoryID, PC.CategoryName
                 FROM dbo.ProductCategories AS PC
                 INNER JOIN dbo.ProductGroupClassifications AS PGC
                     ON PGC.CategoryID = PC.CategoryID
                 INNER JOIN dbo.ProductGroups AS PG
                     ON PG.ProductGroupID = PGC.ProductGroupID
                 WHERE PC.IsActive = 1 AND PG.IsActive = 1
-                ORDER BY PC.CategoryName;";
+                GROUP BY PC.CategoryID, PC.CategoryName
+                ORDER BY
+                    MIN(CASE PGC.ProductGroupID
+                        WHEN 2 THEN 1
+                        WHEN 3 THEN 2
+                        WHEN 4 THEN 3
+                        WHEN 5 THEN 4
+                        ELSE 5
+                    END),
+                    PC.CategoryName;";
             return ExecuteTable(query);
         }
 
@@ -692,6 +701,71 @@ namespace ChickenEggSystem.DAL
             command.Parameters.AddWithValue("@ProductID", productID);
             command.Parameters.AddWithValue("@Price", price);
             return command.ExecuteNonQuery() == 1;
+        }
+
+        public bool UpdateProductDetails(
+            long productID,
+            int categoryID,
+            string productCode,
+            string productName,
+            string description,
+            int unitID)
+        {
+            if (productID <= 0)
+                throw new ArgumentOutOfRangeException(nameof(productID));
+            if (categoryID <= 0 || unitID <= 0)
+                throw new ArgumentOutOfRangeException(nameof(categoryID), "Select a valid category and unit.");
+            if (string.IsNullOrWhiteSpace(productCode) || string.IsNullOrWhiteSpace(productName))
+                throw new ArgumentException("Product code and name are required.");
+
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+            using SqlTransaction transaction = connection.BeginTransaction();
+            try
+            {
+                using SqlCommand command = new SqlCommand(
+                    @"DECLARE @ProductGroupID INT;
+                      SELECT TOP (1) @ProductGroupID = PGC.ProductGroupID
+                      FROM dbo.ProductGroupClassifications AS PGC
+                      INNER JOIN dbo.ProductGroups AS PG ON PG.ProductGroupID = PGC.ProductGroupID
+                      INNER JOIN dbo.ProductCategories AS PC ON PC.CategoryID = PGC.CategoryID
+                      WHERE PGC.CategoryID = @CategoryID AND PG.IsActive = 1 AND PC.IsActive = 1
+                      ORDER BY PGC.ProductGroupID;
+
+                      IF @ProductGroupID IS NULL
+                          THROW 50002, 'The selected category is not linked to an active product group.', 1;
+                      IF EXISTS (
+                          SELECT 1 FROM dbo.Products
+                          WHERE ProductCode = @ProductCode AND ProductID <> @ProductID
+                      )
+                          THROW 50003, 'A product with this code already exists.', 1;
+
+                      UPDATE dbo.Products
+                      SET ProductCode = @ProductCode,
+                          ProductGroupID = @ProductGroupID,
+                          CategoryID = @CategoryID,
+                          ProductName = @ProductName,
+                          ProductDescription = @Description,
+                          InventoryUnitID = @UnitID,
+                          SalesUnitID = @UnitID
+                      WHERE ProductID = @ProductID AND IsActive = 1 AND IsArchived = 0;",
+                    connection,
+                    transaction);
+                command.Parameters.AddWithValue("@ProductID", productID);
+                command.Parameters.AddWithValue("@CategoryID", categoryID);
+                command.Parameters.AddWithValue("@ProductCode", productCode.Trim());
+                command.Parameters.AddWithValue("@ProductName", productName.Trim());
+                command.Parameters.AddWithValue("@Description", description?.Trim() ?? string.Empty);
+                command.Parameters.AddWithValue("@UnitID", unitID);
+                bool updated = command.ExecuteNonQuery() == 1;
+                transaction.Commit();
+                return updated;
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
         }
 
         public void CreateProduct(
