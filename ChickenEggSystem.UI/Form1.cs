@@ -89,39 +89,20 @@ namespace ChickenEggSystem.UI
                 StringComparison.OrdinalIgnoreCase))
             {
                 MessageBox.Show(
-                    "Only administrators can update product stock.",
+                    "Only administrators can manage products.",
                     "Access Denied",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return;
             }
 
-            DialogResult confirmation = MessageBox.Show(
-                "Set available stock to 20 for every active Dressed Chicken product, including meat parts and Giblets?",
-                "Confirm Dressed Chicken Stock Update",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-            if (confirmation != DialogResult.Yes)
-                return;
-
-            try
+            using ProductStockForm productStockForm = new ProductStockForm();
+            Hide();
+            productStockForm.ShowDialog(this);
+            if (!IsDisposed)
             {
-                int affectedProducts = new ProductService().SetDressedChickenAvailableStockToTwenty();
-                MessageBox.Show(
-                    affectedProducts == 0
-                        ? "No active Dressed Chicken products were found."
-                        : "Available stock set to 20 for " + affectedProducts + " Dressed Chicken product(s).",
-                    "Dressed Chicken Stock Update",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Could not update Giblets stock: " + ex.Message,
-                    "Stock Update Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                Show();
+                Activate();
             }
         }
 

@@ -257,7 +257,7 @@ namespace ChickenEggSystem.DAL
                     productCommand.Parameters.AddWithValue("@ProductCode", productCode);
                     productCommand.Parameters.AddWithValue("@CategoryID", categoryID);
                     productCommand.Parameters.AddWithValue("@ProductName", item.ProductName);
-                    productCommand.Parameters.AddWithValue("@Description", "Suggested package size: " + item.Size);
+                    productCommand.Parameters.AddWithValue("@Description", item.Size);
                     productCommand.Parameters.AddWithValue("@UnitID", unitID);
                     productCommand.Parameters.AddWithValue("@SellingPrice", item.SellingPrice);
                     productCommand.ExecuteNonQuery();
@@ -577,6 +577,228 @@ namespace ChickenEggSystem.DAL
             int affectedProducts = Convert.ToInt32(command.ExecuteScalar());
             transaction.Commit();
             return affectedProducts;
+        }
+
+        public DataTable GetProductStockCategories()
+        {
+            const string query = @"
+                SELECT DISTINCT PC.CategoryID, PC.CategoryName
+                FROM dbo.ProductCategories AS PC
+                INNER JOIN dbo.ProductGroupClassifications AS PGC
+                    ON PGC.CategoryID = PC.CategoryID
+                INNER JOIN dbo.ProductGroups AS PG
+                    ON PG.ProductGroupID = PGC.ProductGroupID
+                WHERE PC.IsActive = 1 AND PG.IsActive = 1
+                ORDER BY PC.CategoryName;";
+            return ExecuteTable(query);
+        }
+
+        public DataTable GetProductStockItems(int? categoryID = null)
+        {
+            const string query = @"
+                SELECT
+                    P.ProductID,
+                    P.ProductCode,
+                    P.ProductName,
+                    PG.GroupName,
+                    PC.CategoryName,
+                    P.ProductDescription,
+                    SU.UnitName AS SalesUnit,
+                    P.SellingPrice,
+                    ISNULL(PI.QuantityOnHand, 0) AS QuantityOnHand,
+                    ISNULL(PI.QuantityReserved, 0) AS QuantityReserved,
+                    ISNULL(PI.QuantityOnHand, 0) - ISNULL(PI.QuantityReserved, 0) AS AvailableStock
+                FROM dbo.Products AS P
+                INNER JOIN dbo.ProductGroups AS PG ON PG.ProductGroupID = P.ProductGroupID
+                INNER JOIN dbo.ProductCategories AS PC ON PC.CategoryID = P.CategoryID
+                INNER JOIN dbo.ProductUnits AS SU ON SU.UnitID = P.SalesUnitID
+                LEFT JOIN dbo.ProductInventory AS PI ON PI.ProductID = P.ProductID
+                WHERE P.IsActive = 1 AND P.IsArchived = 0
+                  AND (@CategoryID IS NULL OR P.CategoryID = @CategoryID)
+                ORDER BY PG.GroupName, PC.CategoryName, P.ProductName;";
+
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            using SqlCommand command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@CategoryID", categoryID.HasValue
+                ? categoryID.Value
+                : DBNull.Value);
+            using SqlDataAdapter adapter = new SqlDataAdapter(command);
+            DataTable products = new DataTable();
+            adapter.Fill(products);
+            return products;
+        }
+
+        public DataTable GetProductUnits()
+        {
+            return ExecuteTable("SELECT UnitID, UnitName FROM dbo.ProductUnits ORDER BY UnitName;");
+        }
+
+        public void AddProductStock(long productID, decimal quantity)
+        {
+            if (productID <= 0)
+                throw new ArgumentOutOfRangeException(nameof(productID));
+            if (quantity <= 0)
+                throw new ArgumentOutOfRangeException(nameof(quantity), "Stock quantity must be greater than zero.");
+
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+            using SqlTransaction transaction = connection.BeginTransaction();
+            try
+            {
+                using SqlCommand command = new SqlCommand(
+                    @"IF NOT EXISTS (
+                          SELECT 1 FROM dbo.Products WITH (UPDLOCK, HOLDLOCK)
+                          WHERE ProductID = @ProductID AND IsActive = 1 AND IsArchived = 0
+                      )
+                          THROW 50001, 'The selected product is no longer active.', 1;
+
+                      IF EXISTS (
+                          SELECT 1 FROM dbo.ProductInventory WITH (UPDLOCK, HOLDLOCK)
+                          WHERE ProductID = @ProductID
+                      )
+                          UPDATE dbo.ProductInventory
+                          SET QuantityOnHand = ISNULL(QuantityOnHand, 0) + @Quantity
+                          WHERE ProductID = @ProductID;
+                      ELSE
+                          INSERT INTO dbo.ProductInventory (ProductID, QuantityOnHand, QuantityReserved)
+                          VALUES (@ProductID, @Quantity, 0);",
+                    connection,
+                    transaction);
+                command.Parameters.AddWithValue("@ProductID", productID);
+                command.Parameters.AddWithValue("@Quantity", quantity);
+                command.ExecuteNonQuery();
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
+        }
+
+        public bool UpdateProductPrice(long productID, decimal price)
+        {
+            if (productID <= 0)
+                throw new ArgumentOutOfRangeException(nameof(productID));
+            if (price < 0)
+                throw new ArgumentOutOfRangeException(nameof(price), "Price cannot be negative.");
+
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+            using SqlCommand command = new SqlCommand(
+                @"UPDATE dbo.Products SET SellingPrice = @Price
+                  WHERE ProductID = @ProductID AND IsActive = 1 AND IsArchived = 0;",
+                connection);
+            command.Parameters.AddWithValue("@ProductID", productID);
+            command.Parameters.AddWithValue("@Price", price);
+            return command.ExecuteNonQuery() == 1;
+        }
+
+        public void CreateProduct(
+            int categoryID,
+            string productCode,
+            string productName,
+            string description,
+            int unitID,
+            decimal price,
+            decimal initialStock)
+        {
+            if (categoryID <= 0 || unitID <= 0)
+                throw new ArgumentOutOfRangeException(nameof(categoryID), "Select a valid category and unit.");
+            if (string.IsNullOrWhiteSpace(productCode) || string.IsNullOrWhiteSpace(productName))
+                throw new ArgumentException("Product code and name are required.");
+            if (price < 0 || initialStock < 0)
+                throw new ArgumentOutOfRangeException(nameof(price), "Price and initial stock cannot be negative.");
+
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+            using SqlTransaction transaction = connection.BeginTransaction();
+            try
+            {
+                using SqlCommand command = new SqlCommand(
+                    @"DECLARE @ProductGroupID INT;
+                      SELECT TOP (1) @ProductGroupID = PGC.ProductGroupID
+                      FROM dbo.ProductGroupClassifications AS PGC
+                      INNER JOIN dbo.ProductGroups AS PG ON PG.ProductGroupID = PGC.ProductGroupID
+                      INNER JOIN dbo.ProductCategories AS PC ON PC.CategoryID = PGC.CategoryID
+                      WHERE PGC.CategoryID = @CategoryID AND PG.IsActive = 1 AND PC.IsActive = 1
+                      ORDER BY PGC.ProductGroupID;
+
+                      IF @ProductGroupID IS NULL
+                          THROW 50002, 'The selected category is not linked to an active product group.', 1;
+                      IF EXISTS (SELECT 1 FROM dbo.Products WHERE ProductCode = @ProductCode)
+                          THROW 50003, 'A product with this code already exists.', 1;
+
+                      INSERT INTO dbo.Products
+                          (ProductCode, ProductGroupID, CategoryID, ProductName, ProductDescription,
+                           InventoryUnitID, SalesUnitID, SellingPrice, MinimumOrderQuantity,
+                           IsActive, IsPublished, IsArchived)
+                      VALUES
+                          (@ProductCode, @ProductGroupID, @CategoryID, @ProductName, @Description,
+                           @UnitID, @UnitID, @Price, 1, 1, 1, 0);
+                      DECLARE @ProductID BIGINT = CONVERT(BIGINT, SCOPE_IDENTITY());
+                      INSERT INTO dbo.ProductInventory (ProductID, QuantityOnHand, QuantityReserved)
+                      VALUES (@ProductID, @InitialStock, 0);",
+                    connection,
+                    transaction);
+                command.Parameters.AddWithValue("@CategoryID", categoryID);
+                command.Parameters.AddWithValue("@ProductCode", productCode.Trim());
+                command.Parameters.AddWithValue("@ProductName", productName.Trim());
+                command.Parameters.AddWithValue("@Description", description?.Trim() ?? string.Empty);
+                command.Parameters.AddWithValue("@UnitID", unitID);
+                command.Parameters.AddWithValue("@Price", price);
+                command.Parameters.AddWithValue("@InitialStock", initialStock);
+                command.ExecuteNonQuery();
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
+        }
+
+        public bool ArchiveProduct(long productID)
+        {
+            if (productID <= 0)
+                throw new ArgumentOutOfRangeException(nameof(productID));
+
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            connection.Open();
+            using SqlTransaction transaction = connection.BeginTransaction();
+            try
+            {
+                using SqlCommand command = new SqlCommand(
+                    @"IF EXISTS (
+                          SELECT 1 FROM dbo.ProductInventory WITH (UPDLOCK, HOLDLOCK)
+                          WHERE ProductID = @ProductID AND ISNULL(QuantityReserved, 0) > 0
+                      )
+                          THROW 50004, 'This product has stock reserved for orders and cannot be removed.', 1;
+
+                      UPDATE dbo.Products
+                      SET IsActive = 0, IsArchived = 1
+                      WHERE ProductID = @ProductID AND IsActive = 1 AND IsArchived = 0;",
+                    connection,
+                    transaction);
+                command.Parameters.AddWithValue("@ProductID", productID);
+                bool archived = command.ExecuteNonQuery() == 1;
+                transaction.Commit();
+                return archived;
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
+        }
+
+        private static DataTable ExecuteTable(string query)
+        {
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            using SqlDataAdapter adapter = new SqlDataAdapter(query, connection);
+            DataTable table = new DataTable();
+            adapter.Fill(table);
+            return table;
         }
 
         // 3. Retrieve products and their available inventory

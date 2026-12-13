@@ -71,5 +71,31 @@ namespace ChickenEggSystem.BLL
                 productGroupID,
                 categoryID);
         }
+
+        public DataTable GetProductStockCategories() => productRepository.GetProductStockCategories();
+
+        public DataTable GetProductStockItems(int? categoryID = null) =>
+            productRepository.GetProductStockItems(categoryID);
+
+        public DataTable GetProductUnits() => productRepository.GetProductUnits();
+
+        public void AddProductStock(long productID, decimal quantity) =>
+            productRepository.AddProductStock(productID, quantity);
+
+        public bool UpdateProductPrice(long productID, decimal price) =>
+            productRepository.UpdateProductPrice(productID, price);
+
+        public void CreateProduct(
+            int categoryID,
+            string productCode,
+            string productName,
+            string description,
+            int unitID,
+            decimal price,
+            decimal initialStock) =>
+            productRepository.CreateProduct(
+                categoryID, productCode, productName, description, unitID, price, initialStock);
+
+        public bool ArchiveProduct(long productID) => productRepository.ArchiveProduct(productID);
     }
 }

@@ -48,15 +48,16 @@ namespace ChickenEggSystem.UI
             });
             cmbSortBy.SelectedIndex = 0;
             cmbSortBy.SelectedIndexChanged += cmbSortBy_SelectedIndexChanged;
-            lstCategories.SelectedIndexChanged += lstCategories_SelectedIndexChanged;
+            dgvProducts.DataBindingComplete += dgvProducts_DataBindingComplete;
 
             bool herbsUnavailable = productGroupID == 5;
-            btnAddToWishlist.Enabled = !herbsUnavailable;
+            btnAddToWishlist.Enabled = true;
             btnAddToCart.Enabled = !herbsUnavailable;
             btnBuyNow.Enabled = !herbsUnavailable;
             lblGroupTitle.Text = groupName.ToUpper() + " PRODUCTS" +
                 (herbsUnavailable ? " (UNAVAILABLE TO CUSTOMERS)" : "");
             LoadGroupData();
+            lstCategories.SelectedIndexChanged += lstCategories_SelectedIndexChanged;
         }
 
         private void LayoutProductGroupContents()
@@ -204,15 +205,13 @@ namespace ChickenEggSystem.UI
                     productGroupID,
                     categoryID);
                 ApplyProductSort();
-                ConfigureProductGridColumns();
                 btnAddToWishlist.Enabled = true;
                 return;
             }
 
             currentProducts = products;
             ApplyProductSort();
-            ConfigureProductGridColumns();
-            btnAddToWishlist.Enabled = productGroupID != 5;
+            btnAddToWishlist.Enabled = true;
         }
 
         private void cmbSortBy_SelectedIndexChanged(object? sender, EventArgs e)
@@ -240,42 +239,57 @@ namespace ChickenEggSystem.UI
             dgvProducts.DataSource = currentProducts.DefaultView;
         }
 
+        private void dgvProducts_DataBindingComplete(
+            object? sender,
+            DataGridViewBindingCompleteEventArgs e)
+        {
+            ConfigureProductGridColumns();
+        }
+
         private void ConfigureProductGridColumns()
         {
-            string[] columnsToConfigure =
+            foreach (DataGridViewColumn column in dgvProducts.Columns)
             {
-                "BreedID",
-                "ProductID",
-                "CategoryName",
-                "InventoryUnit",
-                "QuantityReserved",
-                "QuantityOnHand"
-            };
-
-            foreach (string columnName in columnsToConfigure)
-            {
-                if (dgvProducts.Columns.Contains(columnName))
+                bool shouldHide = column.Name switch
                 {
-                    bool shouldHide = columnName switch
-                    {
-                        "BreedID" => productGroupID == 2,
-                        "ProductID" => productGroupID == 2 || productGroupID == 3 || productGroupID == 4 || productGroupID == 5,
-                        "CategoryName" => productGroupID == 3 || productGroupID == 5,
-                        "InventoryUnit" => productGroupID == 4,
-                        "QuantityReserved" or "QuantityOnHand" => productGroupID == 3 || productGroupID == 4 || productGroupID == 5,
-                        _ => false
-                    };
-                    dgvProducts.Columns[columnName].Visible = !shouldHide;
+                    "BreedID" => productGroupID == 2,
+                    "ProductID" => productGroupID == 2 || productGroupID == 3 || productGroupID == 4 || productGroupID == 5,
+                    "CategoryName" => productGroupID == 3 || productGroupID == 5,
+                    "InventoryUnit" => productGroupID == 4,
+                    "QuantityReserved" or "QuantityOnHand" => productGroupID == 3 || productGroupID == 4 || productGroupID == 5,
+                    _ => false
+                };
+                column.Visible = !shouldHide;
+
+                switch (column.Name)
+                {
+                    case "ProductCode":
+                        column.HeaderText = "Product Code";
+                        column.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                        column.FillWeight = 150;
+                        break;
+                    case "ProductName":
+                        column.HeaderText = "Product Name";
+                        column.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                        column.FillWeight = 180;
+                        break;
+                    case "ProductDescription":
+                        column.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                        column.FillWeight = 200;
+                        break;
+                    case "ProductCategory":
+                        column.HeaderText = "Category";
+                        break;
+                    case "SellingPrice":
+                        column.HeaderText = "Price";
+                        column.DefaultCellStyle.Format = "₱#,##0.00";
+                        break;
                 }
             }
 
-            if (dgvProducts.Columns.Contains("ProductCategory"))
-                dgvProducts.Columns["ProductCategory"].HeaderText = "Category";
-            if (dgvProducts.Columns.Contains("SellingPrice"))
-            {
-                dgvProducts.Columns["SellingPrice"].HeaderText = "Price";
-                dgvProducts.Columns["SellingPrice"].DefaultCellStyle.Format = "₱#,##0.00";
-            }
+            dgvProducts.AutoSizeRowsMode = dgvProducts.DataSource == null
+                ? DataGridViewAutoSizeRowsMode.None
+                : DataGridViewAutoSizeRowsMode.AllCells;
         }
 
         private bool EnsureProductAvailableForCustomers()
@@ -598,9 +612,6 @@ namespace ChickenEggSystem.UI
 
         private void btnAddToWishlist_Click(object sender, EventArgs e)
         {
-            if (!EnsureProductAvailableForCustomers())
-                return;
-
             if (productGroupID == 2 &&
                 dgvProducts.Columns.Contains("BreedID") &&
                 !dgvProducts.Columns.Contains("ProductID"))

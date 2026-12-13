@@ -48,7 +48,7 @@
             // btnLogout
             // 
             btnLogout.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnLogout.Location = new Point(458, 479);
+            btnLogout.Location = new Point(458, 421);
             btnLogout.Name = "btnLogout";
             btnLogout.Size = new Size(527, 45);
             btnLogout.TabIndex = 1;
@@ -59,18 +59,18 @@
             // btnAddGibletsStock
             // 
             btnAddGibletsStock.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnAddGibletsStock.Location = new Point(458, 378);
+            btnAddGibletsStock.Location = new Point(458, 311);
             btnAddGibletsStock.Name = "btnAddGibletsStock";
             btnAddGibletsStock.Size = new Size(527, 45);
             btnAddGibletsStock.TabIndex = 1;
-            btnAddGibletsStock.Text = "SET DRESSED CHICKEN STOCK TO 20";
+            btnAddGibletsStock.Text = "MANAGE PRODUCTS";
             btnAddGibletsStock.UseVisualStyleBackColor = true;
             btnAddGibletsStock.Click += btnSetDressedChickenStock_Click;
             // 
             // button1
             // 
             button1.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            button1.Location = new Point(458, 231);
+            button1.Location = new Point(458, 198);
             button1.Name = "button1";
             button1.Size = new Size(527, 45);
             button1.TabIndex = 2;
