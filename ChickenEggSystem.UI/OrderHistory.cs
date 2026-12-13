@@ -33,6 +33,7 @@ namespace ChickenEggSystem.UI
             dgvOrderHistory.AllowUserToAddRows = false;
             dgvOrderHistory.AllowUserToDeleteRows = false;
             dgvOrderHistory.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvOrderHistory.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
             dgvOrderHistory.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             AppIcon.ApplyLavenderDataGridViewStyle(dgvOrderHistory);
             btnBack.Click += btnBack_Click;
@@ -48,14 +49,36 @@ namespace ChickenEggSystem.UI
                 if (dgvOrderHistory.Columns.Contains("DateCreated"))
                     dgvOrderHistory.Columns["DateCreated"].DefaultCellStyle.Format = "g";
 
+                if (dgvOrderHistory.Columns.Contains("Address"))
+                    dgvOrderHistory.Columns["Address"].HeaderText = "Address";
+                if (dgvOrderHistory.Columns.Contains("OrderedProducts"))
+                {
+                    dgvOrderHistory.Columns["OrderedProducts"].HeaderText = "Ordered Products";
+                    dgvOrderHistory.Columns["OrderedProducts"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                    dgvOrderHistory.Columns["OrderedProducts"].FillWeight = 180;
+                }
+                if (dgvOrderHistory.Columns.Contains("ItemPrices"))
+                {
+                    dgvOrderHistory.Columns["ItemPrices"].HeaderText = "Item Prices";
+                    dgvOrderHistory.Columns["ItemPrices"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                    dgvOrderHistory.Columns["ItemPrices"].FillWeight = 200;
+                }
+
                 foreach (string columnName in new[]
-                    { "UnitPrice", "LineTotal", "Subtotal", "DeliveryFee", "TotalAmount" })
+                    { "Subtotal", "DeliveryFee", "TotalAmount" })
                 {
                     if (dgvOrderHistory.Columns.Contains(columnName))
                     {
                         dgvOrderHistory.Columns[columnName].DefaultCellStyle.Format = "₱#,##0.00";
                     }
                 }
+
+                if (dgvOrderHistory.Columns.Contains("LineTotal"))
+                    dgvOrderHistory.Columns["LineTotal"].Visible = false;
+
+                if (dgvOrderHistory.Columns.Contains("TotalAmount"))
+                    dgvOrderHistory.Columns["TotalAmount"].DisplayIndex =
+                        dgvOrderHistory.Columns.Count - 1;
             }
             catch (Exception ex)
             {

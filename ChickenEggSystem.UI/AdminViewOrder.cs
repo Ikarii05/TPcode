@@ -129,7 +129,19 @@ namespace ChickenEggSystem.UI
                 if (dgvOrder.Columns.Contains("OrderID"))
                     dgvOrder.Columns["OrderID"].HeaderText = "Order #";
                 if (dgvOrder.Columns.Contains("DateCreated"))
+                {
+                    dgvOrder.Columns["DateCreated"].HeaderText = "Order Date";
                     dgvOrder.Columns["DateCreated"].DefaultCellStyle.Format = "g";
+                }
+                if (dgvOrder.Columns.Contains("DateDelivered"))
+                {
+                    dgvOrder.Columns["DateDelivered"].HeaderText = "Delivered At";
+                    dgvOrder.Columns["DateDelivered"].DefaultCellStyle.Format = "g";
+                }
+                if (dgvOrder.Columns.Contains("DeliveryAddress"))
+                    dgvOrder.Columns["DeliveryAddress"].HeaderText = "Address";
+                if (dgvOrder.Columns.Contains("OrderedProducts"))
+                    dgvOrder.Columns["OrderedProducts"].HeaderText = "Ordered Products";
                 foreach (string columnName in new[] { "Subtotal", "DeliveryFee", "TotalAmount" })
                 {
                     if (dgvOrder.Columns.Contains(columnName))
@@ -228,14 +240,7 @@ namespace ChickenEggSystem.UI
             DataGridViewRow order,
             string currentStatus)
         {
-            string address = string.Join(", ", new[]
-            {
-                GetOrderCellText(order, "Street"),
-                GetOrderCellText(order, "Barangay"),
-                GetOrderCellText(order, "Municipality"),
-                GetOrderCellText(order, "Province"),
-                GetOrderCellText(order, "PostalCode")
-            }.Where(value => !string.IsNullOrWhiteSpace(value)));
+            string address = GetOrderCellText(order, "DeliveryAddress");
 
             string dateCreated = GetOrderCellText(order, "DateCreated");
             if (DateTime.TryParse(dateCreated, out DateTime parsedDate))

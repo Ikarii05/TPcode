@@ -20,14 +20,19 @@ namespace ChickenEggSystem.DAL
                     O.PaymentMethod,
                     O.RecipientName,
                     O.ContactNumber,
-                    O.Street,
-                    O.Barangay,
-                    O.Municipality,
-                    O.Province,
-                    O.PostalCode,
+                    CONCAT_WS(', ', NULLIF(O.Street, ''), NULLIF(O.Barangay, ''),
+                        NULLIF(O.Municipality, ''), NULLIF(O.Province, ''), NULLIF(O.PostalCode, '')) AS DeliveryAddress,
+                    ISNULL((
+                        SELECT STRING_AGG(
+                            CAST(CONCAT(OI.ProductName, ' (', CONVERT(NVARCHAR(30), OI.Quantity), ' ', OI.SalesUnit, ')') AS NVARCHAR(MAX)),
+                            ', ') WITHIN GROUP (ORDER BY OI.ProductName)
+                        FROM dbo.CustomerOrderItems AS OI
+                        WHERE OI.OrderID = O.OrderID
+                    ), '') AS OrderedProducts,
                     O.Subtotal,
                     O.DeliveryFee,
-                    O.TotalAmount
+                    O.TotalAmount,
+                    O.DateDelivered
                 FROM dbo.CustomerOrders AS O
                 WHERE (@StatusFilter IS NULL OR O.OrderStatus = @StatusFilter)
                 ORDER BY O.DateCreated DESC, O.OrderID DESC;";
@@ -59,7 +64,12 @@ namespace ChickenEggSystem.DAL
 
             using SqlCommand command = new SqlCommand(
                 @"UPDATE dbo.CustomerOrders
-                  SET OrderStatus = @OrderStatus
+                  SET OrderStatus = @OrderStatus,
+                      DateDelivered = CASE
+                          WHEN @OrderStatus = 'Delivered' THEN
+                              COALESCE(DateDelivered, SYSDATETIME())
+                          ELSE NULL
+                      END
                   WHERE OrderID = @OrderID;",
                 connection);
             command.Parameters.AddWithValue("@OrderStatus", status);
@@ -79,26 +89,35 @@ namespace ChickenEggSystem.DAL
                     O.DateCreated,
                     O.OrderStatus,
                     O.PaymentMethod,
-                    O.Subtotal,
-                    O.DeliveryFee,
-                    O.TotalAmount,
                     O.RecipientName,
                     O.ContactNumber,
-                    O.Street,
-                    O.Barangay,
-                    O.Municipality,
-                    O.Province,
-                    O.PostalCode,
-                    OI.ProductName,
-                    OI.SalesUnit,
-                    OI.Quantity,
-                    OI.UnitPrice,
-                    OI.LineTotal
+                    CONCAT_WS(', ', NULLIF(O.Street, ''), NULLIF(O.Barangay, ''),
+                        NULLIF(O.Municipality, ''), NULLIF(O.Province, ''), NULLIF(O.PostalCode, '')) AS Address,
+                    ISNULL((
+                        SELECT STRING_AGG(
+                            CAST(CONCAT(
+                                OI.ProductName, ' (', FORMAT(OI.Quantity, '0.##'),
+                                ' ', OI.SalesUnit, ')') AS NVARCHAR(MAX)),
+                            NCHAR(13) + NCHAR(10)) WITHIN GROUP (ORDER BY OI.ProductName)
+                        FROM dbo.CustomerOrderItems AS OI
+                        WHERE OI.OrderID = O.OrderID
+                    ), '') AS OrderedProducts,
+                    ISNULL((
+                        SELECT STRING_AGG(
+                            CAST(CONCAT(
+                                OI.ProductName, N': PHP ',
+                                CONVERT(NVARCHAR(30), CAST(OI.UnitPrice AS DECIMAL(18, 2)))) AS NVARCHAR(MAX)),
+                            NCHAR(13) + NCHAR(10)) WITHIN GROUP (ORDER BY OI.ProductName)
+                        FROM dbo.CustomerOrderItems AS OI
+                        WHERE OI.OrderID = O.OrderID
+                    ), '') AS ItemPrices,
+                    O.Subtotal,
+                    O.DeliveryFee,
+                    O.TotalAmount
                 FROM dbo.CustomerOrders AS O
                 INNER JOIN dbo.Customers AS C ON C.CustomerID = O.CustomerID
-                LEFT JOIN dbo.CustomerOrderItems AS OI ON OI.OrderID = O.OrderID
                 WHERE C.UserID = @UserID
-                ORDER BY O.DateCreated DESC, O.OrderID DESC, OI.ProductName;";
+                ORDER BY O.DateCreated DESC, O.OrderID DESC;";
 
             using SqlCommand command = new SqlCommand(query, connection);
             command.Parameters.AddWithValue("@UserID", userID);
@@ -394,9 +413,14 @@ namespace ChickenEggSystem.DAL
                         DeliveryFee DECIMAL(18,2) NOT NULL,
                         TotalAmount DECIMAL(18,2) NOT NULL,
                         OrderStatus NVARCHAR(30) NOT NULL,
-                        DateCreated DATETIME2 NOT NULL
+                        DateCreated DATETIME2 NOT NULL,
+                        DateDelivered DATETIME2 NULL
                     );
                 END;
+
+                IF COL_LENGTH(N'dbo.CustomerOrders', N'DateDelivered') IS NULL
+                    ALTER TABLE dbo.CustomerOrders
+                        ADD DateDelivered DATETIME2 NULL;
 
                 IF OBJECT_ID(N'dbo.CustomerOrderItems', N'U') IS NULL
                 BEGIN
