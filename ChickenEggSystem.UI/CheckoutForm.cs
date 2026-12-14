@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.Data.SqlClient;
 using ChickenEggSystem.BLL;
@@ -26,6 +27,11 @@ namespace ChickenEggSystem.UI
             InitializeComponent();
             AppIcon.Apply(this);
             ConfigureDeliveryAddressLayout();
+            if (Controls["AppFormContent"] is Control contentPanel)
+            {
+                contentPanel.SizeChanged += (_, _) => LayoutCheckoutContents();
+                LayoutCheckoutContents();
+            }
 
             this.userID = userID;
             this.productID = productID;
@@ -38,6 +44,62 @@ namespace ChickenEggSystem.UI
             LoadPaymentMethods();
             bool hasItems = LoadOrderSummary();
             button2.Enabled = customerInformationAvailable && hasItems;
+        }
+
+        private void LayoutCheckoutContents()
+        {
+            if (Controls["AppFormContent"] is not Control contentPanel)
+                return;
+
+            const int horizontalMargin = 48;
+            int contentWidth = contentPanel.ClientSize.Width;
+            int left = horizontalMargin;
+            int right = Math.Max(left + 650, contentWidth - horizontalMargin);
+            int layoutWidth = right - left;
+            int detailsLeft = left + 145;
+            int detailsWidth = Math.Max(220, right - detailsLeft);
+
+            label1.Location = new Point(left, 18);
+            label2.Location = new Point(left, 39);
+            label3.Location = new Point(left, 70);
+            label4.Location = new Point(left + 10, 85);
+            label5.Location = new Point(left + 10, 100);
+            label6.Location = new Point(left + 10, 115);
+            lblCustomerNameCheckout.Location = new Point(detailsLeft, 85);
+            lblContactNumberCheckout.Location = new Point(detailsLeft, 100);
+            txtDeliveryAddress.Location = new Point(detailsLeft, 115);
+            txtDeliveryAddress.Size = new Size(detailsWidth, txtDeliveryAddress.Height);
+
+            label7.Location = new Point(left, 145);
+            dgvOrderSummary.Location = new Point(left + 2, 166);
+            dgvOrderSummary.Size = new Size(layoutWidth - 4, 130);
+
+            label11.Location = new Point(left + 6, 304);
+            cmbPaymentMethod.Location = new Point(left + 10, 326);
+            label8.Location = new Point(left + 10, 358);
+            label10.Location = new Point(left + 10, 375);
+            label13.Location = new Point(left + 10, 392);
+
+            lblSubTotal.AutoSize = false;
+            lblDeliveryFeeValue.AutoSize = false;
+            lblTotal.AutoSize = false;
+            lblSubTotal.TextAlign = ContentAlignment.MiddleRight;
+            lblDeliveryFeeValue.TextAlign = ContentAlignment.MiddleRight;
+            lblTotal.TextAlign = ContentAlignment.MiddleRight;
+            lblSubTotal.Location = new Point(right - 150, 354);
+            lblDeliveryFeeValue.Location = new Point(right - 125, 373);
+            lblTotal.Location = new Point(right - 125, 394);
+            label12.Location = new Point(right - 148, 373);
+            label15.Location = new Point(right - 148, 394);
+            lblSubTotal.Size = new Size(125, 24);
+            lblDeliveryFeeValue.Size = new Size(100, 24);
+            lblTotal.Size = new Size(100, 24);
+
+            button1.Size = new Size(170, 52);
+            button2.Size = new Size(190, 52);
+            int buttonTop = Math.Max(432, contentPanel.ClientSize.Height - button1.Height - 24);
+            button1.Location = new Point(left + 10, buttonTop);
+            button2.Location = new Point(right - button2.Width - 10, buttonTop);
         }
 
         private void ConfigureDeliveryAddressLayout()
@@ -375,6 +437,11 @@ namespace ChickenEggSystem.UI
 
         private void CheckoutForm_Load(object sender, EventArgs e)
         {
+        }
+
+        private void lblSubTotal_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

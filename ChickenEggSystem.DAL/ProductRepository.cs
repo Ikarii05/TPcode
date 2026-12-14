@@ -843,19 +843,26 @@ namespace ChickenEggSystem.DAL
             try
             {
                 using SqlCommand command = new SqlCommand(
-                    @"IF EXISTS (
-                          SELECT 1 FROM dbo.ProductInventory WITH (UPDLOCK, HOLDLOCK)
-                          WHERE ProductID = @ProductID AND ISNULL(QuantityReserved, 0) > 0
-                      )
-                          THROW 50004, 'This product has stock reserved for orders and cannot be removed.', 1;
+                    @"DECLARE @Archived INT = 0;
 
                       UPDATE dbo.Products
                       SET IsActive = 0, IsArchived = 1
-                      WHERE ProductID = @ProductID AND IsActive = 1 AND IsArchived = 0;",
+                      WHERE ProductID = @ProductID AND IsActive = 1 AND IsArchived = 0;
+                      SET @Archived = @@ROWCOUNT;
+
+                      IF @Archived = 1
+                      BEGIN
+                          UPDATE PI
+                          SET QuantityReserved = 0
+                          FROM dbo.ProductInventory AS PI
+                          WHERE PI.ProductID = @ProductID;
+                      END;
+
+                      SELECT @Archived;",
                     connection,
                     transaction);
                 command.Parameters.AddWithValue("@ProductID", productID);
-                bool archived = command.ExecuteNonQuery() == 1;
+                bool archived = Convert.ToInt32(command.ExecuteScalar()) == 1;
                 transaction.Commit();
                 return archived;
             }

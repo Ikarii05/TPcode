@@ -171,11 +171,12 @@
             lblSubTotal.AllowDrop = true;
             lblSubTotal.AutoSize = true;
             lblSubTotal.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblSubTotal.Location = new Point(609, 307);
+            lblSubTotal.Location = new Point(624, 309);
             lblSubTotal.Name = "lblSubTotal";
-            lblSubTotal.Size = new Size(146, 21);
+            lblSubTotal.Size = new Size(117, 21);
             lblSubTotal.TabIndex = 12;
-            lblSubTotal.Text = "sub total of product";
+            lblSubTotal.Text = "total of product";
+            lblSubTotal.Click += lblSubTotal_Click;
             // 
             // label10
             // 
@@ -240,6 +241,7 @@
             // button1
             // 
             button1.ForeColor = SystemColors.ActiveCaptionText;
+            button1.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             button1.Location = new Point(32, 377);
             button1.Margin = new Padding(3, 2, 3, 2);
             button1.Name = "button1";
@@ -251,6 +253,7 @@
             // 
             // button2
             // 
+            button2.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             button2.Location = new Point(543, 377);
             button2.Margin = new Padding(3, 2, 3, 2);
             button2.Name = "button2";
@@ -263,6 +266,7 @@
             // cmbPaymentMethod
             // 
             cmbPaymentMethod.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbPaymentMethod.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             cmbPaymentMethod.FormattingEnabled = true;
             cmbPaymentMethod.Items.AddRange(new object[] { "Cash", "GCash", "Bank Transfer" });
             cmbPaymentMethod.Location = new Point(32, 286);
@@ -286,7 +290,6 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.LightPink;
-            FormBorderStyle = FormBorderStyle.None;
             ClientSize = new Size(1420, 661);
             Controls.Add(label11);
             Controls.Add(cmbPaymentMethod);
@@ -311,13 +314,13 @@
             Controls.Add(label3);
             Controls.Add(label2);
             Controls.Add(label1);
+            FormBorderStyle = FormBorderStyle.None;
             Margin = new Padding(3, 2, 3, 2);
             Name = "CheckoutForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "CheckoutForm";
             Load += CheckoutForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvOrderSummary).EndInit();
-            AppIcon.StandardizeFormLayout(this, new Size(707, 428));
             ResumeLayout(false);
             PerformLayout();
         }

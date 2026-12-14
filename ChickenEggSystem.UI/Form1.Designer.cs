@@ -91,7 +91,7 @@
             FormBorderStyle = FormBorderStyle.None;
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Admin Dashboard";
+            Text = "fina;";
             Load += Form1_Load_1;
             ResumeLayout(false);
         }
